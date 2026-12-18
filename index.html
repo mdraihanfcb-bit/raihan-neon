@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Raihan Live Black Pro</title>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <style>
 body{font-family:Arial;background:#0a0a0a;color:#fff;margin:0;padding:12px}
 button{padding:13px;margin:4px;border:0;border-radius:10px;font-size:17px;font-weight:bold;cursor:pointer}
@@ -8,40 +9,43 @@ button{padding:13px;margin:4px;border:0;border-radius:10px;font-size:17px;font-w
 .wkt{background:#e60012;color:#fff}.extra{background:#ffb300}.util{background:#222;color:#f5d76e;border:1px solid #c9a227}
 input,select,textarea{width:100%;padding:10px;margin:5px 0;border-radius:8px;border:1px solid #444;background:#161616;color:#fff;box-sizing:border-box}
 .card{background:#141414;border:1px solid #c9a22755;padding:12px;border-radius:14px;margin:10px 0}
-#overlay{display:none}
-#wrap{position:fixed;left:16px;right:16px;bottom:22px;filter:drop-shadow(0 10px 22px #000)}
+#overlay{display:none}#sync{word-break:break-all;line-height:1.6;color:#f5d76e}
+#wrap{position:fixed;left:1.5vw;right:1.5vw;bottom:2vw;z-index:3;filter:drop-shadow(0 .6vw 1.2vw #000)}
 #courtesy{display:inline-block;background:linear-gradient(180deg,#fff3c4,#f5d76e 45%,#c9a227);
-color:#000;font-weight:900;font-size:22px;letter-spacing:1px;padding:9px 55px 9px 24px;
-margin-left:26px;margin-bottom:-2px;border:2px solid #8a6d12;border-bottom:0;
-clip-path:polygon(3% 0,97% 0,100% 100%,0 100%)}
-.bar{background:linear-gradient(180deg,#262626,#050505 60%);border:2px solid #c9a227;border-radius:16px;
-display:grid;grid-template-columns:150px 150px 1.3fr .9fr 1.2fr 1.2fr 105px;overflow:hidden;min-height:112px}
-.cell{padding:11px 14px;border-left:1px solid #c9a22755;display:flex;flex-direction:column;justify-content:center}
-.cell:first-child{border-left:0;align-items:center}
-.live{background:#e60012;font-weight:900;padding:7px 14px;border-radius:8px}
-.logo{font-size:30px;font-weight:900;color:#f5d76e;margin-bottom:7px}
-.team{font-size:30px;font-weight:900}.score{font-size:48px;font-weight:900;line-height:1}
-.score span,.gold{color:#f5d76e}
-.bat{display:flex;justify-content:space-between;font-size:24px;line-height:1.55}
-.bowler{font-size:25px}.fig{font-size:25px;color:#f5d76e;font-weight:bold}
-.target{font-size:20px;line-height:1.5}.target b{color:#f5d76e}
-.label{text-align:center;font-size:15px;font-weight:bold;margin-bottom:8px}
-.balls{text-align:center}.ball{display:inline-flex;width:40px;height:40px;border-radius:50%;
-background:#333;border:2px solid #c9a227;align-items:center;justify-content:center;font-weight:900;margin:2px}
-.W{background:#e60012}.f{background:#159947}.s{background:#8b2fc9}
-.vs{text-align:center}.vs small{color:#f5d76e;font-weight:900}.vs b{display:block;font-size:38px}
-#ticker{position:fixed;left:0;right:0;bottom:0;background:#000;color:#f5d76e;padding:4px;white-space:nowrap;overflow:hidden}
-@media(max-width:1100px){.bar{grid-template-columns:105px 105px 1.3fr .9fr 1.15fr 1.15fr 78px;min-height:88px}
-#courtesy{font-size:16px;padding:7px 38px 7px 18px}
-.logo{font-size:21px}.live{font-size:13px;padding:5px 9px}.team{font-size:22px}.score{font-size:34px}
-.bat{font-size:17px}.bowler,.fig{font-size:18px}.target{font-size:15px}
-.ball{width:29px;height:29px;font-size:14px}.vs b{font-size:27px}}
+color:#000;font-weight:900;font-size:1.6vw;letter-spacing:.05vw;padding:.6vw 3.6vw .6vw 1.7vw;margin-left:2.2vw;
+border:.14vw solid #8a6d12;border-bottom:0;clip-path:polygon(3% 0,97% 0,100% 100%,0 100%)}
+.bar{margin-top:-1px;background:linear-gradient(180deg,#2a2a2a,#050505 60%);
+border:.16vw solid #c9a227;border-radius:1.4vw;display:grid;overflow:hidden;
+grid-template-columns:13.5% 11% 27% 16% 14% 11% 7.5%}
+.cell{padding:.8vw .9vw;border-left:1px solid #c9a22755;display:flex;flex-direction:column;justify-content:center;min-width:0;overflow:hidden}
+.cell:first-child{border-left:0;flex-direction:row;align-items:center;gap:.8vw}
+.logoImg{width:6.2vw;height:6.2vw;border-radius:50%;object-fit:cover;border:.24vw solid #c9a227;background:#fff}
+.live{background:#e60012;font-weight:900;font-size:1.4vw;padding:.55vw .9vw;border-radius:.7vw;white-space:nowrap}
+.teamName{font-size:2.5vw;font-weight:900}.teamScore{font-size:3.7vw;font-weight:900;line-height:1.05}
+.teamScore span{color:#f5d76e}.overs{font-size:1.3vw;white-space:nowrap}.overs b{color:#f5d76e}
+.batRow{display:flex;justify-content:space-between;gap:.6vw;font-size:1.65vw;line-height:1.5;white-space:nowrap}
+.batRow b{color:#f5d76e}.batRow small{font-size:1.15vw;color:#ddd}
+.sub{font-size:1.25vw;color:#ddd;white-space:nowrap}.sub b{color:#f5d76e}
+.bowlerName{font-size:1.9vw;white-space:nowrap}.bowlerFig{font-size:1.9vw;color:#f5d76e;font-weight:bold;margin-top:.6vw}
+.target{font-size:1.5vw;line-height:1.45}.target b{color:#f5d76e}
+.label{text-align:center;font-size:1.25vw;font-weight:bold;margin-bottom:.6vw;white-space:nowrap}
+.balls{text-align:center;white-space:nowrap}
+.ball{display:inline-flex;width:2.9vw;height:2.9vw;border-radius:50%;background:#333;
+border:.16vw solid #c9a227;align-items:center;justify-content:center;font-weight:900;font-size:1.3vw;margin:0 .15vw}
+.W{background:#e60012!important}.f{background:#159947!important}.s{background:#8b2fc9!important}
+.vs{text-align:center}.vs small{color:#f5d76e;font-weight:900;font-size:1.5vw}.vs b{display:block;font-size:2.9vw}
+#full{position:fixed;inset:2vw;background:#050505f2;border:2px solid #c9a227;border-radius:18px;padding:18px;display:none;overflow:auto;z-index:5;font-size:1.6vw}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #ffffff33;text-align:left}
+#anim{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:9;pointer-events:none}
+#anim div{font-size:9vw;font-weight:900;color:#fff;text-shadow:0 0 30px #f5d76e,0 8px 0 #7b2cff;animation:pop 1s ease infinite alternate;text-align:center}
+@keyframes pop{from{transform:scale(.85) rotate(-2deg)}to{transform:scale(1.08) rotate(2deg)}}
 </style></head><body>
-<div id="control"><h2>🏏 Raihan Live Black Pro</h2><div id="sync">Ready</div>
+<div id="control"><h2>🏏 Raihan Live Black Pro</h2><div id="sync">Connecting...</div>
 <div class="card"><h3>Match Setup</h3>
-<input id="t1" value="BAK"><input id="t2" value="RAI">
-<input id="overs" type="number" value="20">
-<textarea id="batTeam" rows="6">Rahim
+<input id="t1" value="BAK"><input id="t2" value="RAI"><input id="overs" type="number" value="20">
+<label>Toss Winner</label><select id="tossWinner"></select>
+<label>Decision</label><select id="tossDecision"><option>Bat</option><option>Bowl</option></select>
+<label>Batting Team XI</label><textarea id="batTeam" rows="6">Rahim
 Karim
 Sakib
 Tamim
@@ -52,7 +56,7 @@ Afif
 Taskin
 Shoriful
 Mustafiz</textarea>
-<textarea id="bowlTeam" rows="6">Sakib
+<label>Bowling Team XI</label><textarea id="bowlTeam" rows="6">Sakib
 Hasan
 Rana
 Emon
@@ -63,109 +67,124 @@ Sumon
 Rasel
 Imran
 Fahim</textarea>
-<input id="tickerText" value="Welcome to NTB Live Cricket">
 <button class="util" onclick="setup()">Start Match</button></div>
-<div class="card"><h3 id="scoreTitle">-</h3>
+<div class="card"><h3 id="score"></h3><div id="info"></div>
 <label>Striker</label><select id="striker" onchange="changePlayer()"></select>
 <label>Non-Striker</label><select id="non" onchange="changePlayer()"></select>
 <label>Bowler</label><select id="bowler" onchange="changePlayer()"></select></div>
 <div class="card"><h3>Runs</h3>
 <button class="run" onclick="ball(0)">0</button><button class="run" onclick="ball(1)">1</button>
 <button class="run" onclick="ball(2)">2</button><button class="run" onclick="ball(3)">3</button>
-<button class="run" onclick="ball(5)">5</button>
 <button class="four" onclick="ball(4)">4</button><button class="six" onclick="ball(6)">6</button>
 <h3>Extra</h3>
-<button class="extra" onclick="extra('WD')">Wide</button>
-<button class="extra" onclick="extra('NB')">No Ball</button>
-<button class="extra" onclick="extra('B')">Bye</button>
-<button class="extra" onclick="extra('LB')">Leg Bye</button>
+<button class="extra" onclick="extra('WD')">Wide</button><button class="extra" onclick="extra('NB')">No Ball</button>
+<button class="extra" onclick="extra('B')">Bye</button><button class="extra" onclick="extra('LB')">Leg Bye</button>
 <h3>Wicket</h3>
+<select id="wtype"><option>Bowled</option><option>Caught</option><option>LBW</option><option>Run Out</option><option>Stumped</option><option>Hit Wicket</option></select>
 <button class="wkt" onclick="wicket()">WICKET</button>
-<button class="util" onclick="undo()">Undo</button>
-<button class="util" onclick="swap()">Swap Strike</button>
-<button class="util" onclick="innings()">Innings Break</button></div>
-<div class="card"><h3>Status</h3>
-<select onchange="S.badge=this.value;save()">
-<option>LIVE</option><option>REPLAY</option><option>POWERPLAY</option>
-<option>FREE HIT</option><option>DRINKS BREAK</option><option>RAIN DELAY</option></select>
-</div></div>
-<div id="overlay"><div id="wrap">
-<div id="courtesy">Courtesy - MD RAIHAN KHAN</div>
-<div class="bar" id="bar"></div></div><div id="ticker"></div></div>
+<button class="util" onclick="undo()">Undo</button><button class="util" onclick="swap()">Swap Strike</button>
+<button class="util" onclick="innings()">Innings Break</button>
+<button class="util" onclick="result()">Result</button></div>
+<div class="card"><h3>Overlay</h3>
+<button class="util" onclick="showGraphic('none')">Scorebar</button>
+<button class="util" onclick="showGraphic('summary')">Match Summary</button></div>
+<div class="card"><div id="card"></div></div></div>
+<div id="overlay"><div id="full"></div><div id="anim"><div id="animText"></div></div>
+<div id="wrap"><div id="courtesy">Courtesy - MD RAIHAN KHAN</div><div class="bar" id="bar"></div></div></div>
 <script>
-const SYNC='https://ntfy.sh/raihan-neon-209a59-score';
-let S=JSON.parse(localStorage.getItem('blackPro')||'null'),hist=[];
-let isOverlay=location.search.includes('overlay');
-async function publish(){try{
-await fetch(SYNC,{method:'POST',mode:'no-cors',body:JSON.stringify(S)});
-if(!isOverlay)sync.textContent='✅ Sent to Overlay '+new Date().toLocaleTimeString();
-}catch(e){if(!isOverlay)sync.textContent='❌ Send failed'}}
-async function poll(){try{
-let r=await fetch(SYNC+'/json?poll=1&since=12h&t='+Date.now());
-let lines=(await r.text()).trim().split('\n').filter(Boolean);
-for(let i=lines.length-1;i>=0;i--){let o=JSON.parse(lines[i]);
-if(o.event=='message'&&o.message){S=JSON.parse(o.message);render();break}}}catch(e){}}
-if(isOverlay){poll();setInterval(poll,2000)}
-function save(){localStorage.setItem('blackPro',JSON.stringify(S));publish();render()}
-function setup(){
-let bat=batTeam.value.split('\n').filter(Boolean),bowl=bowlTeam.value.split('\n').filter(Boolean);
-S={t1:t1.value,t2:t2.value,totalOvers:+overs.value,batTeam:bat,bowlTeam:bowl,
-runs:0,wkts:0,balls:0,target:0,last:[],badge:'LIVE',ticker:tickerText.value,
-bats:bat.map(n=>({n,r:0,b:0,out:''})),bowls:bowl.map(n=>({n,balls:0,r:0,w:0})),
+const TOPIC='raihan/live/neon209a59';
+let isOverlay=location.href.includes('overlay');
+if(isOverlay){document.body.style.background='transparent';
+document.getElementById('control').style.display='none';
+document.getElementById('overlay').style.display='block'}
+let S=isOverlay?null:JSON.parse(localStorage.getItem('blackProMatch')||'null'),hist=[];
+let client=mqtt.connect('wss://broker.hivemq.com:8884/mqtt');
+client.on('connect',()=>{
+if(!isOverlay)sync.innerHTML='✅ Connected<br>Prism Overlay Link:<br>'+location.origin+location.pathname+'?overlay';
+client.subscribe(TOPIC,{qos:1});if(!isOverlay&&S)publish()});
+client.on('message',(t,m)=>{if(isOverlay){try{S=JSON.parse(m.toString());render()}catch(e){}}});
+client.on('error',e=>{if(!isOverlay)sync.textContent='❌ '+e.message});
+function publish(){if(client.connected)client.publish(TOPIC,JSON.stringify(S),{qos:1,retain:true});
+if(!isOverlay)sync.innerHTML='✅ Sent to Overlay '+new Date().toLocaleTimeString()+'<br>Prism Overlay Link:<br>'+location.origin+location.pathname+'?overlay'}
+function save(){localStorage.setItem('blackProMatch',JSON.stringify(S));publish();render()}
+function fillToss(){tossWinner.innerHTML=`<option>${t1.value}</option><option>${t2.value}</option>`}
+if(!isOverlay){t1.oninput=fillToss;t2.oninput=fillToss;fillToss()}
+function setup(){let bat=batTeam.value.split('\n').filter(Boolean),bowl=bowlTeam.value.split('\n').filter(Boolean);
+let first=tossDecision.value=='Bat'?tossWinner.value:(tossWinner.value==t1.value?t2.value:t1.value);
+if(first!=t1.value)[bat,bowl]=[bowl,bat];
+S={t1:first,t2:first==t1.value?t2.value:t1.value,totalOvers:+overs.value,
+runs:0,wkts:0,balls:0,target:0,inn:1,last:[],thisOver:[],fow:[],partnership:{r:0,b:0},
+lastWicket:'',graphic:'none',result:'',anim:{text:'',ts:0},
+toss:tossWinner.value+' won toss & chose to '+tossDecision.value,
+bats:bat.map(n=>({n,r:0,b:0,f:0,s:0,out:''})),bowls:bowl.map(n=>({n,balls:0,r:0,w:0})),
 striker:0,non:1,bowler:0};save()}
-function snap(){hist.push(JSON.stringify(S))}
-function cb(){return S.bats[S.striker]} function cw(){return S.bowls[S.bowler]}
+function snap(){hist.push(JSON.stringify(S))} function cb(){return S.bats[S.striker]} function cw(){return S.bowls[S.bowler]}
 function swap(){[S.striker,S.non]=[S.non,S.striker];save()}
-function add(label,runs,legal=true){
-S.runs+=runs;cw().r+=runs;
-if(legal){S.balls++;cw().balls++}
-S.last.push(label);S.last=S.last.slice(-6);
+function animate(t){S.anim={text:t,ts:Date.now()}}
+function add(label,runs,legal=true){S.runs+=runs;cw().r+=runs;S.partnership.r+=runs;
+if(legal){S.balls++;cw().balls++;S.partnership.b++}
+S.last.push(label);S.last=S.last.slice(-6);S.thisOver.push(label);
 if(runs%2)[S.striker,S.non]=[S.non,S.striker];
-if(legal&&S.balls%6==0){[S.striker,S.non]=[S.non,S.striker];
-setTimeout(()=>alert('Over sesh, notun bowler select koro'),100)}
-save()}
-function ball(r){snap();cb().r+=r;cb().b++;add(r,r)}
+if(legal&&S.balls%6==0){S.thisOver=[];[S.striker,S.non]=[S.non,S.striker];
+alert('Over sesh, notun bowler select koro')}save()}
+function ball(r){snap();cb().r+=r;cb().b++;if(r==4)cb().f++;if(r==6)cb().s++;
+if(r==4)animate('FOUR! 🔥');if(r==6)animate('SIX! 🚀');add(r,r)}
 function extra(type){snap();let r=+prompt(type+' mot run?','1')||1;
 if(type=='WD'||type=='NB')add(type,r,false);else{cb().b++;add(type,r)}}
-function wicket(){snap();cb().b++;cb().out='out';cw().w++;S.wkts++;
-let next=S.bats.findIndex((p,i)=>!p.out&&i!=S.striker&&i!=S.non);
-add('W',0);if(next>=0)S.striker=next;save()}
+function wicket(){snap();cb().b++;cb().out=wtype.value;if(wtype.value!='Run Out')cw().w++;S.wkts++;
+S.lastWicket=cb().n+' '+cb().r+' ('+cb().b+') '+wtype.value;
+S.fow.push(S.wkts+'-'+S.runs+' ('+cb().n+', '+ov(S.balls+1)+' ov)');
+animate('WICKET! ☝️');
+let next=S.bats.findIndex((p,i)=>!p.out&&i!=S.striker&&i!=S.non);add('W',0);
+S.partnership={r:0,b:0};if(next>=0)S.striker=next;save()}
 function undo(){if(hist.length){S=JSON.parse(hist.pop());save()}}
-function innings(){snap();S.target=S.runs+1;[S.t1,S.t2]=[S.t2,S.t1];
-[S.batTeam,S.bowlTeam]=[S.bowlTeam,S.batTeam];
-S.bats=S.batTeam.map(n=>({n,r:0,b:0,out:''}));
-S.bowls=S.bowlTeam.map(n=>({n,balls:0,r:0,w:0}));
-Object.assign(S,{runs:0,wkts:0,balls:0,last:[],striker:0,non:1,bowler:0});save()}
+function innings(){snap();S.target=S.runs+1;S.inn=2;[S.t1,S.t2]=[S.t2,S.t1];
+let bat=S.bowls.map(p=>p.n),bowl=S.bats.map(p=>p.n);
+S.bats=bat.map(n=>({n,r:0,b:0,f:0,s:0,out:''}));S.bowls=bowl.map(n=>({n,balls:0,r:0,w:0}));
+Object.assign(S,{runs:0,wkts:0,balls:0,last:[],thisOver:[],fow:[],striker:0,non:1,bowler:0,partnership:{r:0,b:0}});save()}
+function result(){snap();S.result=prompt('Result lekho','');save()}
 function changePlayer(){S.striker=+striker.value;S.non=+non.value;S.bowler=+bowler.value;save()}
-function ov(b){return Math.floor(b/6)+'.'+b%6}
-function render(){
-if(!S){bar.innerHTML='<div class="cell">Waiting for Control...</div>';return}
+function showGraphic(g){S.graphic=g;save()} function ov(b){return Math.floor(b/6)+'.'+b%6}
+function summaryHTML(){return '<h2>Match Summary</h2><h2>'+S.t1+' '+S.runs+'/'+S.wkts+
+' ('+ov(S.balls)+' ov) vs '+S.t2+(S.target?' | Target '+S.target:'')+'</h2>'+
+(S.result?'<h3>'+S.result+'</h3>':'')+
+'<table><tr><th>Batter</th><th></th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>'+
+S.bats.map(p=>`<tr><td>${p.n}</td><td>${p.out}</td><td>${p.r}</td><td>${p.b}</td><td>${p.f}</td><td>${p.s}</td><td>${p.b?(p.r/p.b*100).toFixed(1):'-'}</td></tr>`).join('')+
+'</table><h3>Bowling</h3><table><tr><th>Bowler</th><th>O</th><th>R</th><th>W</th><th>Econ</th></tr>'+
+S.bowls.map(p=>`<tr><td>${p.n}</td><td>${ov(p.balls)}</td><td>${p.r}</td><td>${p.w}</td><td>${p.balls?(p.r/(p.balls/6)).toFixed(2):'-'}</td></tr>`).join('')+
+'</table><h3>Fall of Wickets</h3>'+(S.fow.join('<br>')||'No wicket yet')}
+function render(){if(!S){bar.innerHTML='<div class="cell">Waiting for Control...</div>';return}
 let crr=S.balls?(S.runs/(S.balls/6)).toFixed(2):'0.00';
 let left=S.totalOvers*6-S.balls,need=S.target?Math.max(0,S.target-S.runs):0;
 let rrr=S.target&&left?(need/(left/6)).toFixed(2):'-';
-if(!isOverlay){
-scoreTitle.textContent=`${S.t1} ${S.runs}/${S.wkts} (${ov(S.balls)}) vs ${S.t2}`;
+if(!isOverlay){score.textContent=`${S.t1} ${S.runs}/${S.wkts} (${ov(S.balls)}) vs ${S.t2}`;
+info.innerHTML=`${S.toss} | ${S.inn==1?'1st':'2nd'} Innings<br>Partnership ${S.partnership.r} (${S.partnership.b}) | Last Wicket ${S.lastWicket||'-'}<br>This Over: ${S.thisOver.join(' ')}`;
 striker.innerHTML=S.bats.map((p,i)=>`<option value="${i}" ${i==S.striker?'selected':''}>${p.n}</option>`).join('');
 non.innerHTML=S.bats.map((p,i)=>`<option value="${i}" ${i==S.non?'selected':''}>${p.n}</option>`).join('');
-bowler.innerHTML=S.bowls.map((p,i)=>`<option value="${i}" ${i==S.bowler?'selected':''}>${p.n}</option>`).join('')}
+bowler.innerHTML=S.bowls.map((p,i)=>`<option value="${i}" ${i==S.bowler?'selected':''}>${p.n}</option>`).join('');
+card.innerHTML=summaryHTML()}
 bar.innerHTML=`
-<div class="cell"><div class="logo">NTB</div><div class="live">● ${S.badge}</div></div>
-<div class="cell"><div class="team">${S.t1}</div>
-<div class="score">${S.runs}<span>/</span>${S.wkts}</div>
-<div>Overs <b class="gold">${ov(S.balls)}</b></div></div>
+<div class="cell"><img class="logoImg" src="logo.png" onerror="this.outerHTML='<b style=font-size:1.7vw;color:#f5d76e>NTB</b>'">
+<div class="live">● LIVE</div></div>
+<div class="cell"><div class="teamName">${S.t1}</div>
+<div class="teamScore">${S.runs}<span>/</span>${S.wkts}</div>
+<div class="overs">Overs <b>${ov(S.balls)}</b>/${S.totalOvers}</div></div>
 <div class="cell">
-<div class="bat"><span>● ${cb().n}</span><span><b class="gold">${cb().r}*</b> (${cb().b})</span></div>
-<div class="bat"><span>&nbsp;&nbsp;${S.bats[S.non].n}</span><span>${S.bats[S.non].r} (${S.bats[S.non].b})</span></div></div>
-<div class="cell"><div class="bowler">🏏 ${cw().n}</div>
-<div class="fig">${ov(cw().balls)}-${cw().r}-${cw().w}</div></div>
-<div class="cell"><div class="target">
-${S.target?`Target <b>${S.target}</b><br>Need <b>${need}</b> in <b>${left}</b> balls`:'1st Innings'}<br>
+<div class="batRow"><span>● ${cb().n}*</span><span><b>${cb().r}</b> <small>(${cb().b}) 4s:${cb().f} 6s:${cb().s}</small></span></div>
+<div class="batRow"><span>&nbsp;&nbsp;${S.bats[S.non].n}</span><span>${S.bats[S.non].r} <small>(${S.bats[S.non].b}) 4s:${S.bats[S.non].f} 6s:${S.bats[S.non].s}</small></span></div>
+<div class="sub">Partnership <b>${S.partnership.r}</b> (${S.partnership.b})</div></div>
+<div class="cell"><div class="bowlerName">🏏 ${cw().n}</div>
+<div class="bowlerFig">${ov(cw().balls)}-${cw().r}-${cw().w}</div>
+<div class="sub">This Over: <b>${S.thisOver.join(' ')||'-'}</b></div></div>
+<div class="cell"><div class="target">${S.result?'<b>'+S.result+'</b>':S.target?`Target <b>${S.target}</b><br>Need <b>${need}</b> off <b>${left}</b> balls`:`${S.inn==1?'1st':'2nd'} Innings<br>${S.toss}`}<br>
 CRR <b>${crr}</b> | RRR <b>${rrr}</b></div></div>
 <div class="cell"><div class="label">LAST 6 BALLS</div><div class="balls">
-${S.last.map(x=>`<span class="ball ${x=='W'?'W':x==4?'f':x==6?'s':''}">${x}</span>`).join('')}</div></div>
+${S.last.map(x=>`<span class="ball ${x=='W'?'W':x==4?'f':x==6?'s':''}">${x}</span>`).join('')}</div>
+<div class="sub" style="text-align:center">Last Wkt: ${S.lastWicket||'-'}</div></div>
 <div class="cell vs"><small>VS</small><b>${S.t2}</b></div>`;
-ticker.textContent=S.ticker}
-if(isOverlay){document.body.style.background='transparent';
-control.style.display='none';overlay.style.display='block'}
+let showAnim=S.anim&&Date.now()-S.anim.ts<4000;
+anim.style.display=showAnim?'flex':'none';if(showAnim)animText.textContent=S.anim.text;
+full.innerHTML=S.graphic=='summary'?summaryHTML():'';
+full.style.display=S.graphic=='summary'?'block':'none'}
 render();
 </script></body></html>
