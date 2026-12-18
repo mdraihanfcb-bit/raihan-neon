@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raihan Live Black Pro</title>
+<style>
+body{font-family:Arial;background:#0a0a0a;color:#fff;margin:0;padding:12px}
+button{padding:13px;margin:4px;border:0;border-radius:10px;font-size:17px;font-weight:bold;cursor:pointer}
+.run{background:#fff}.four{background:#c9a227}.six{background:#7b2cff;color:#fff}
+.wkt{background:#e60012;color:#fff}.extra{background:#ffb300}.util{background:#222;color:#f5d76e;border:1px solid #c9a227}
+input,select,textarea{width:100%;padding:10px;margin:5px 0;border-radius:8px;border:1px solid #444;background:#161616;color:#fff;box-sizing:border-box}
+.card{background:#141414;border:1px solid #c9a22755;padding:12px;border-radius:14px;margin:10px 0}
+#overlay{display:none}
+#wrap{position:fixed;left:16px;right:16px;bottom:22px;filter:drop-shadow(0 10px 22px #000)}
+#courtesy{display:inline-block;background:linear-gradient(180deg,#ffe9a8,#c9a227);color:#000;
+font-weight:900;padding:6px 34px 6px 18px;margin-left:24px;clip-path:polygon(4% 0,96% 0,100% 100%,0 100%)}
+.bar{background:linear-gradient(180deg,#262626,#050505 60%);border:2px solid #c9a227;border-radius:16px;
+display:grid;grid-template-columns:150px 150px 1.3fr .9fr 1.2fr 1.2fr 105px;overflow:hidden;min-height:112px}
+.cell{padding:11px 14px;border-left:1px solid #c9a22755;display:flex;flex-direction:column;justify-content:center}
+.cell:first-child{border-left:0;align-items:center}
+.live{background:#e60012;font-weight:900;padding:7px 14px;border-radius:8px}
+.logo{font-size:30px;font-weight:900;color:#f5d76e;margin-bottom:7px}
+.team{font-size:30px;font-weight:900}.score{font-size:48px;font-weight:900;line-height:1}
+.score span,.gold{color:#f5d76e}
+.bat{display:flex;justify-content:space-between;font-size:24px;line-height:1.55}
+.bowler{font-size:25px}.fig{font-size:25px;color:#f5d76e;font-weight:bold}
+.target{font-size:20px;line-height:1.5}.target b{color:#f5d76e}
+.label{text-align:center;font-size:15px;font-weight:bold;margin-bottom:8px}
+.balls{text-align:center}.ball{display:inline-flex;width:40px;height:40px;border-radius:50%;
+background:#333;border:2px solid #c9a227;align-items:center;justify-content:center;font-weight:900;margin:2px}
+.W{background:#e60012}.f{background:#159947}.s{background:#8b2fc9}
+.vs{text-align:center}.vs small{color:#f5d76e;font-weight:900}.vs b{display:block;font-size:38px}
+#ticker{position:fixed;left:0;right:0;bottom:0;background:#000;color:#f5d76e;padding:4px;white-space:nowrap;overflow:hidden}
+@media(max-width:1100px){.bar{grid-template-columns:105px 105px 1.3fr .9fr 1.15fr 1.15fr 78px;min-height:88px}
+.logo{font-size:21px}.live{font-size:13px;padding:5px 9px}.team{font-size:22px}.score{font-size:34px}
+.bat{font-size:17px}.bowler,.fig{font-size:18px}.target{font-size:15px}
+.ball{width:29px;height:29px;font-size:14px}.vs b{font-size:27px}}
+</style></head><body>
+
+<div id="control"><h2>🏏 Raihan Live Black Pro</h2><div id="sync">Ready</div>
+<div class="card"><h3>Match Setup</h3>
+<input id="t1" value="BAK"><input id="t2" value="RAI">
+<input id="overs" type="number" value="20">
+<textarea id="batTeam" rows="6">Rahim
+Karim
+Sakib
+Tamim
+Mushfiq
+Mahmudullah
+Liton
+Afif
+Taskin
+Shoriful
+Mustafiz</textarea>
+<textarea id="bowlTeam" rows="6">Sakib
+Hasan
+Rana
+Emon
+Rafi
+Nabil
+Arif
+Sumon
+Rasel
+Imran
+Fahim</textarea>
+<input id="tickerText" value="Welcome to NTB Live Cricket">
+<button class="util" onclick="setup()">Start Match</button></div>
+
+<div class="card"><h3 id="scoreTitle">-</h3>
+<label>Striker</label><select id="striker" onchange="changePlayer()"></select>
+<label>Non-Striker</label><select id="non" onchange="changePlayer()"></select>
+<label>Bowler</label><select id="bowler" onchange="changePlayer()"></select></div>
+
+<div class="card"><h3>Runs</h3>
+<button class="run" onclick="ball(0)">0</button><button class="run" onclick="ball(1)">1</button>
+<button class="run" onclick="ball(2)">2</button><button class="run" onclick="ball(3)">3</button>
+<button class="run" onclick="ball(5)">5</button>
+<button class="four" onclick="ball(4)">4</button><button class="six" onclick="ball(6)">6</button>
+<h3>Extra</h3>
+<button class="extra" onclick="extra('WD')">Wide</button>
+<button class="extra" onclick="extra('NB')">No Ball</button>
+<button class="extra" onclick="extra('B')">Bye</button>
+<button class="extra" onclick="extra('LB')">Leg Bye</button>
+<h3>Wicket</h3>
+<button class="wkt" onclick="wicket()">WICKET</button>
+<button class="util" onclick="undo()">Undo</button>
+<button class="util" onclick="swap()">Swap Strike</button>
+<button class="util" onclick="innings()">Innings Break</button></div>
+
+<div class="card"><h3>Status</h3>
+<select onchange="S.badge=this.value;save()">
+<option>LIVE</option><option>REPLAY</option><option>POWERPLAY</option>
+<option>FREE HIT</option><option>DRINKS BREAK</option><option>RAIN DELAY</option></select>
+</div></div>
+
+<div id="overlay"><div id="wrap">
+<div id="courtesy">Courtesy- MD RAIHAN KHAN</div>
+<div class="bar" id="bar"></div></div><div id="ticker"></div></div>
+
+<script>
+const SYNC='https://ntfy.sh/raihan-blackpro-209a59-score';
+let S=JSON.parse(localStorage.getItem('blackPro')||'null'),hist=[];
+let isOverlay=location.search.includes('overlay');
+async function publish(){try{await fetch(SYNC,{method:'POST',body:JSON.stringify(S)});
+sync.textContent='✅ Sent to Overlay '+new Date().toLocaleTimeString()}catch(e){sync.textContent='❌ Send failed'}}
+async function poll(){try{
+let r=await fetch(SYNC+'/json?poll=1&since=12h&t='+Date.now());
+let lines=(await r.text()).trim().split('\n').filter(Boolean);
+for(let i=lines.length-1;i>=0;i--){let o=JSON.parse(lines[i]);
+if(o.event=='message'&&o.message){S=JSON.parse(o.message);render();break}}}catch(e){}}
+if(isOverlay){poll();setInterval(poll,2000)}
+function save(){localStorage.setItem('blackPro',JSON.stringify(S));publish();render()}
+function setup(){
+let bat=batTeam.value.split('\n').filter(Boolean),bowl=bowlTeam.value.split('\n').filter(Boolean);
+S={t1:t1.value,t2:t2.value,totalOvers:+overs.value,batTeam:bat,bowlTeam:bowl,
+runs:0,wkts:0,balls:0,target:0,last:[],badge:'LIVE',ticker:tickerText.value,
+bats:bat.map(n=>({n,r:0,b:0,out:''})),bowls:bowl.map(n=>({n,balls:0,r:0,w:0})),
+striker:0,non:1,bowler:0};save()}
+function snap(){hist.push(JSON.stringify(S))}
+function cb(){return S.bats[S.striker]} function cw(){return S.bowls[S.bowler]}
+function swap(){[S.striker,S.non]=[S.non,S.striker];save()}
+function add(label,runs,legal=true){
+S.runs+=runs;cw().r+=runs;
+if(legal){S.balls++;cw().balls++}
+S.last.push(label);S.last=S.last.slice(-6);
+if(runs%2)[S.striker,S.non]=[S.non,S.striker];
+if(legal&&S.balls%6==0){[S.striker,S.non]=[S.non,S.striker];
+setTimeout(()=>alert('Over sesh, notun bowler select koro'),100)}
+save()}
+function ball(r){snap();cb().r+=r;cb().b++;add(r,r)}
+function extra(type){snap();let r=+prompt(type+' mot run?','1')||1;
+if(type=='WD'||type=='NB')add(type,r,false);else{cb().b++;add(type,r)}}
+function wicket(){snap();cb().b++;cb().out='out';cw().w++;S.wkts++;
+let next=S.bats.findIndex((p,i)=>!p.out&&i!=S.striker&&i!=S.non);
+add('W',0);if(next>=0)S.striker=next;save()}
+function undo(){if(hist.length){S=JSON.parse(hist.pop());save()}}
+function innings(){snap();S.target=S.runs+1;[S.t1,S.t2]=[S.t2,S.t1];
+[S.batTeam,S.bowlTeam]=[S.bowlTeam,S.batTeam];
+S.bats=S.batTeam.map(n=>({n,r:0,b:0,out:''}));
+S.bowls=S.bowlTeam.map(n=>({n,balls:0,r:0,w:0}));
+Object.assign(S,{runs:0,wkts:0,balls:0,last:[],striker:0,non:1,bowler:0});save()}
+function changePlayer(){S.striker=+striker.value;S.non=+non.value;S.bowler=+bowler.value;save()}
+function ov(b){return Math.floor(b/6)+'.'+b%6}
+function render(){
+if(!S){bar.innerHTML='<div class="cell">Waiting for Control...</div>';return}
+let crr=S.balls?(S.runs/(S.balls/6)).toFixed(2):'0.00';
+let left=S.totalOvers*6-S.balls,need=S.target?Math.max(0,S.target-S.runs):0;
+let rrr=S.target&&left?(need/(left/6)).toFixed(2):'-';
+if(!isOverlay){
+scoreTitle.textContent=`${S.t1} ${S.runs}/${S.wkts} (${ov(S.balls)}) vs ${S.t2}`;
+striker.innerHTML=S.bats.map((p,i)=>`<option value="${i}" ${i==S.striker?'selected':''}>${p.n}</option>`).join('');
+non.innerHTML=S.bats.map((p,i)=>`<option value="${i}" ${i==S.non?'selected':''}>${p.n}</option>`).join('');
+bowler.innerHTML=S.bowls.map((p,i)=>`<option value="${i}" ${i==S.bowler?'selected':''}>${p.n}</option>`).join('')}
+bar.innerHTML=`
+<div class="cell"><div class="logo">NTB</div><div class="live">● ${S.badge}</div></div>
+<div class="cell"><div class="team">${S.t1}</div>
+<div class="score">${S.runs}<span>/</span>${S.wkts}</div>
+<div>Overs <b class="gold">${ov(S.balls)}</b></div></div>
+<div class="cell">
+<div class="bat"><span>● ${cb().n}</span><span><b class="gold">${cb().r}*</b> (${cb().b})</span></div>
+<div class="bat"><span>&nbsp;&nbsp;${S.bats[S.non].n}</span><span>${S.bats[S.non].r} (${S.bats[S.non].b})</span></div></div>
+<div class="cell"><div class="bowler">🏏 ${cw().n}</div>
+<div class="fig">${ov(cw().balls)}-${cw().r}-${cw().w}</div></div>
+<div class="cell"><div class="target">
+${S.target?`Target <b>${S.target}</b><br>Need <b>${need}</b> in <b>${left}</b> balls`:'1st Innings'}<br>
+CRR <b>${crr}</b> | RRR <b>${rrr}</b></div></div>
+<div class="cell"><div class="label">LAST 6 BALLS</div><div class="balls">
+${S.last.map(x=>`<span class="ball ${x=='W'?'W':x==4?'f':x==6?'s':''}">${x}</span>`).join('')}</div></div>
+<div class="cell vs"><small>VS</small><b>${S.t2}</b></div>`;
+ticker.textContent=S.ticker}
+if(isOverlay){document.body.style.background='transparent';
+control.style.display='none';overlay.style.display='block'}
+render();
+</script></body></html>
