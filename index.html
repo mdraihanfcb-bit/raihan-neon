@@ -3,41 +3,43 @@
 <title>Raihan Live Neon</title>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <style>
+*{box-sizing:border-box}
 body{font-family:Arial;background:#020617;color:#fff;margin:0;padding:12px}
 button{padding:13px;margin:4px;border:0;border-radius:10px;font-size:17px;font-weight:bold;cursor:pointer}
 .run{background:#fff}.four{background:#00e5ff}.six{background:#b400ff;color:#fff}
 .wkt{background:#ff1744;color:#fff}.extra{background:#ffea00}.util{background:#0b1226;color:#00ff9d;border:1px solid #00e5ff}
-input,select,textarea{width:100%;padding:10px;margin:5px 0;border-radius:8px;border:1px solid #00e5ff66;background:#0b1226;color:#fff;box-sizing:border-box}
+input,select,textarea{width:100%;padding:10px;margin:5px 0;border-radius:8px;border:1px solid #00e5ff66;background:#0b1226;color:#fff}
 .card{background:#0b1226;border:1px solid #00e5ff55;padding:12px;border-radius:14px;margin:10px 0;box-shadow:0 0 14px #00e5ff33}
 #overlay{display:none}#sync{word-break:break-all;line-height:1.6;color:#00ff9d}
-#wrap{position:fixed;left:1.5vw;right:1.5vw;bottom:2vw;z-index:3;filter:drop-shadow(0 0 1.2vw #00e5ff88)}
+#wrap{position:fixed;left:.6vw;right:.6vw;bottom:1.6vw;z-index:3;filter:drop-shadow(0 0 1.2vw #00e5ff88)}
 #courtesy{display:inline-block;background:linear-gradient(90deg,#00ff9d,#00e5ff);
 color:#001018;font-weight:900;font-size:1.6vw;letter-spacing:.05vw;padding:.6vw 3.6vw .6vw 1.7vw;margin-left:2.2vw;
 border:.14vw solid #00ff9d;border-bottom:0;clip-path:polygon(3% 0,97% 0,100% 100%,0 100%);
 box-shadow:0 0 1.4vw #00ff9d}
-.bar{margin-top:-1px;background:linear-gradient(180deg,#0f1b3d,#020617 60%);
+.bar{margin-top:-1px;width:100%;background:linear-gradient(180deg,#0f1b3d,#020617 60%);
 border:.16vw solid #00e5ff;border-radius:1.4vw;display:grid;overflow:hidden;
 box-shadow:0 0 1.6vw #00e5ff, inset 0 0 1.2vw #00ff9d33;
-grid-template-columns:13.5% 11% 27% 16% 14% 11% 7.5%}
-.cell{padding:.8vw .9vw;border-left:1px solid #00e5ff55;display:flex;flex-direction:column;justify-content:center;min-width:0;overflow:hidden}
-.cell:first-child{border-left:0;flex-direction:row;align-items:center;gap:.8vw}
-.logoImg{width:6.2vw;height:6.2vw;border-radius:50%;object-fit:cover;border:.24vw solid #00ff9d;background:#fff;box-shadow:0 0 1vw #00ff9d}
-.live{background:#ff1744;font-weight:900;font-size:1.4vw;padding:.55vw .9vw;border-radius:.7vw;white-space:nowrap;box-shadow:0 0 1vw #ff1744}
-.teamName{font-size:2.5vw;font-weight:900;color:#00e5ff;text-shadow:0 0 .8vw #00e5ff}
+grid-template-columns:12% 13.5% 26% 15% 13% 11.5% 9%}
+.cell{padding:.8vw .7vw;border-left:1px solid #00e5ff55;display:flex;flex-direction:column;justify-content:center;min-width:0;overflow:hidden}
+.cell:first-child{border-left:0;flex-direction:row;align-items:center;gap:.7vw}
+.logoImg{width:5.8vw;height:5.8vw;flex:none;border-radius:50%;object-fit:cover;border:.24vw solid #00ff9d;background:#fff;box-shadow:0 0 1vw #00ff9d}
+.live{background:#ff1744;font-weight:900;font-size:1.3vw;padding:.55vw .8vw;border-radius:.7vw;white-space:nowrap;box-shadow:0 0 1vw #ff1744}
+.teamName{font-weight:900;color:#00e5ff;text-shadow:0 0 .8vw #00e5ff;white-space:nowrap;line-height:1.15}
 .teamScore{font-size:3.7vw;font-weight:900;line-height:1.05;text-shadow:0 0 .8vw #00ff9d}
 .teamScore span{color:#00ff9d}.overs{font-size:1.3vw;white-space:nowrap}.overs b{color:#00ff9d}
-.batRow{display:flex;justify-content:space-between;gap:.6vw;font-size:1.65vw;line-height:1.5;white-space:nowrap}
-.batRow b{color:#00ff9d;text-shadow:0 0 .6vw #00ff9d}.batRow small{font-size:1.15vw;color:#b3e5fc}
-.sub{font-size:1.25vw;color:#b3e5fc;white-space:nowrap}.sub b{color:#00ff9d}
-.bowlerName{font-size:1.9vw;white-space:nowrap;color:#00e5ff}
-.bowlerFig{font-size:1.9vw;color:#00ff9d;font-weight:bold;margin-top:.6vw;text-shadow:0 0 .6vw #00ff9d}
-.target{font-size:1.5vw;line-height:1.45}.target b{color:#00ff9d}
-.label{text-align:center;font-size:1.25vw;font-weight:bold;margin-bottom:.6vw;white-space:nowrap;color:#00e5ff}
+.batRow{display:flex;justify-content:space-between;gap:.6vw;font-size:2.15vw;font-weight:bold;line-height:1.35;white-space:nowrap}
+.batRow b{color:#00ff9d;font-size:2.4vw;text-shadow:0 0 .6vw #00ff9d}.batRow small{font-size:1.45vw;color:#b3e5fc}
+.sub{font-size:1.45vw;color:#b3e5fc;white-space:nowrap}.sub b{color:#00ff9d}
+.bowlerName{font-size:2.35vw;font-weight:bold;white-space:nowrap;color:#00e5ff}
+.bowlerFig{font-size:2.5vw;color:#00ff9d;font-weight:900;margin-top:.4vw;text-shadow:0 0 .6vw #00ff9d}
+.target{font-size:1.4vw;line-height:1.45;overflow-wrap:break-word}.target b{color:#00ff9d}
+.label{text-align:center;font-size:1.2vw;font-weight:bold;margin-bottom:.6vw;white-space:nowrap;color:#00e5ff}
 .balls{text-align:center;white-space:nowrap}
-.ball{display:inline-flex;width:2.9vw;height:2.9vw;border-radius:50%;background:#0b1226;
-border:.16vw solid #00e5ff;align-items:center;justify-content:center;font-weight:900;font-size:1.3vw;margin:0 .15vw;box-shadow:0 0 .7vw #00e5ff}
+.ball{display:inline-flex;width:2.7vw;height:2.7vw;border-radius:50%;background:#0b1226;
+border:.16vw solid #00e5ff;align-items:center;justify-content:center;font-weight:900;font-size:1.25vw;margin:0 .12vw;box-shadow:0 0 .7vw #00e5ff}
 .W{background:#ff1744!important;box-shadow:0 0 .9vw #ff1744}.f{background:#00c853!important}.s{background:#b400ff!important;box-shadow:0 0 .9vw #b400ff}
-.vs{text-align:center}.vs small{color:#00ff9d;font-weight:900;font-size:1.5vw}.vs b{display:block;font-size:2.9vw;color:#00e5ff;text-shadow:0 0 .8vw #00e5ff}
+.vs{text-align:center}.vs small{color:#00ff9d;font-weight:900;font-size:1.4vw}
+.vs b{display:block;color:#00e5ff;text-shadow:0 0 .8vw #00e5ff;white-space:nowrap;line-height:1.15}
 #full{position:fixed;inset:2vw;background:#020617f2;border:2px solid #00e5ff;border-radius:18px;padding:18px;display:none;overflow:auto;z-index:5;font-size:1.6vw;box-shadow:0 0 2vw #00e5ff}
 table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #00e5ff33;text-align:left}
 #anim{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:9;pointer-events:none}
@@ -98,7 +100,7 @@ Fahim</textarea>
 <script>
 const TOPIC='raihan/live/neon209a59';
 let isOverlay=location.href.includes('overlay');
-if(isOverlay){document.body.style.background='transparent';
+if(isOverlay){document.body.style.background='transparent';document.body.style.padding='0';
 document.getElementById('control').style.display='none';
 document.getElementById('overlay').style.display='block'}
 let S=isOverlay?null:JSON.parse(localStorage.getItem('neonMatch')||'null'),hist=[];
@@ -113,6 +115,7 @@ if(!isOverlay)sync.innerHTML='✅ Sent to Overlay '+new Date().toLocaleTimeStrin
 function save(){localStorage.setItem('neonMatch',JSON.stringify(S));publish();render()}
 function fillToss(){tossWinner.innerHTML=`<option>${t1.value}</option><option>${t2.value}</option>`}
 if(!isOverlay){t1.oninput=fillToss;t2.oninput=fillToss;fillToss()}
+function fs(name,max,width){let n=(name||'').length;return Math.min(max,width/Math.max(n,1)*1.55).toFixed(2)}
 function setup(){let bat=batTeam.value.split('\n').filter(Boolean),bowl=bowlTeam.value.split('\n').filter(Boolean);
 let first=tossDecision.value=='Bat'?tossWinner.value:(tossWinner.value==t1.value?t2.value:t1.value);
 if(first!=t1.value)[bat,bowl]=[bowl,bat];
@@ -170,12 +173,12 @@ card.innerHTML=summaryHTML()}
 bar.innerHTML=`
 <div class="cell"><img class="logoImg" src="logo.png" onerror="this.outerHTML='<b style=font-size:1.7vw;color:#00ff9d>NTB</b>'">
 <div class="live">● LIVE</div></div>
-<div class="cell"><div class="teamName">${S.t1}</div>
+<div class="cell"><div class="teamName" style="font-size:${fs(S.t1,2.5,12)}vw">${S.t1}</div>
 <div class="teamScore">${S.runs}<span>/</span>${S.wkts}</div>
 <div class="overs">Overs <b>${ov(S.balls)}</b>/${S.totalOvers}</div></div>
 <div class="cell">
 <div class="batRow"><span>● ${cb().n}*</span><span><b>${cb().r}</b> <small>(${cb().b}) 4s:${cb().f} 6s:${cb().s}</small></span></div>
-<div class="batRow"><span>&nbsp;&nbsp;${S.bats[S.non].n}</span><span>${S.bats[S.non].r} <small>(${S.bats[S.non].b}) 4s:${S.bats[S.non].f} 6s:${S.bats[S.non].s}</small></span></div>
+<div class="batRow"><span>&nbsp;&nbsp;${S.bats[S.non].n}</span><span><b>${S.bats[S.non].r}</b> <small>(${S.bats[S.non].b}) 4s:${S.bats[S.non].f} 6s:${S.bats[S.non].s}</small></span></div>
 <div class="sub">Partnership <b>${S.partnership.r}</b> (${S.partnership.b})</div></div>
 <div class="cell"><div class="bowlerName">🏏 ${cw().n}</div>
 <div class="bowlerFig">${ov(cw().balls)}-${cw().r}-${cw().w}</div>
@@ -185,7 +188,7 @@ CRR <b>${crr}</b> | RRR <b>${rrr}</b></div></div>
 <div class="cell"><div class="label">LAST 6 BALLS</div><div class="balls">
 ${S.last.map(x=>`<span class="ball ${x=='W'?'W':x==4?'f':x==6?'s':''}">${x}</span>`).join('')}</div>
 <div class="sub" style="text-align:center">Last Wkt: ${S.lastWicket||'-'}</div></div>
-<div class="cell vs"><small>VS</small><b>${S.t2}</b></div>`;
+<div class="cell vs"><small>VS</small><b style="font-size:${fs(S.t2,2.9,7.5)}vw">${S.t2}</b></div>`;
 let showAnim=S.anim&&Date.now()-S.anim.ts<4000;
 anim.style.display=showAnim?'flex':'none';if(showAnim)animText.textContent=S.anim.text;
 full.innerHTML=S.graphic=='summary'?summaryHTML():'';
