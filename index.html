@@ -11,19 +11,22 @@ button{padding:13px;margin:4px;border:0;border-radius:10px;font-size:17px;font-w
 input,select,textarea{width:100%;padding:10px;margin:5px 0;border-radius:8px;border:1px solid #00e5ff66;background:#0b1226;color:#fff}
 .card{background:#0b1226;border:1px solid #00e5ff55;padding:12px;border-radius:14px;margin:10px 0;box-shadow:0 0 14px #00e5ff33}
 #overlay{display:none}#sync{word-break:break-all;line-height:1.6;color:#00ff9d}
+.logoPrev{width:70px;height:70px;border-radius:50%;object-fit:cover;border:2px solid #00ff9d;display:none;margin:6px 0}
 #wrap{position:fixed;left:.6vw;right:.6vw;bottom:1.6vw;z-index:3;filter:drop-shadow(0 0 1.2vw #00e5ff88)}
 #courtesy{display:inline-block;background:linear-gradient(90deg,#00ff9d,#00e5ff);
-color:#001018;font-weight:900;font-size:1.6vw;letter-spacing:.05vw;padding:.6vw 3.6vw .6vw 1.7vw;margin-left:2.2vw;
-border:.14vw solid #00ff9d;border-bottom:0;clip-path:polygon(3% 0,97% 0,100% 100%,0 100%);
-box-shadow:0 0 1.4vw #00ff9d}
+color:#001018;font-weight:900;font-size:1.6vw;padding:.6vw 3.6vw .6vw 1.7vw;margin-left:2.2vw;
+border:.14vw solid #00ff9d;border-bottom:0;clip-path:polygon(3% 0,97% 0,100% 100%,0 100%);box-shadow:0 0 1.4vw #00ff9d}
 .bar{margin-top:-1px;width:100%;background:linear-gradient(180deg,#0f1b3d,#020617 60%);
 border:.16vw solid #00e5ff;border-radius:1.4vw;display:grid;overflow:hidden;
-box-shadow:0 0 1.6vw #00e5ff, inset 0 0 1.2vw #00ff9d33;
-grid-template-columns:12% 13.5% 26% 15% 13% 11.5% 9%}
+box-shadow:0 0 1.6vw #00e5ff,inset 0 0 1.2vw #00ff9d33;
+grid-template-columns:12% 14.5% 25% 15% 13% 11.5% 9%}
 .cell{padding:.8vw .7vw;border-left:1px solid #00e5ff55;display:flex;flex-direction:column;justify-content:center;min-width:0;overflow:hidden}
 .cell:first-child{border-left:0;flex-direction:row;align-items:center;gap:.7vw}
 .logoImg{width:5.8vw;height:5.8vw;flex:none;border-radius:50%;object-fit:cover;border:.24vw solid #00ff9d;background:#fff;box-shadow:0 0 1vw #00ff9d}
+.teamLogo{width:3.4vw;height:3.4vw;flex:none;border-radius:50%;object-fit:cover;border:.18vw solid #00ff9d;background:#fff;box-shadow:0 0 .8vw #00ff9d}
+.vsLogo{width:3.6vw;height:3.6vw;border-radius:50%;object-fit:cover;border:.18vw solid #00e5ff;background:#fff;box-shadow:0 0 .8vw #00e5ff;margin:.3vw auto}
 .live{background:#ff1744;font-weight:900;font-size:1.3vw;padding:.55vw .8vw;border-radius:.7vw;white-space:nowrap;box-shadow:0 0 1vw #ff1744}
+.teamTop{display:flex;align-items:center;gap:.6vw;min-width:0}
 .teamName{font-weight:900;color:#00e5ff;text-shadow:0 0 .8vw #00e5ff;white-space:nowrap;line-height:1.15}
 .teamScore{font-size:3.7vw;font-weight:900;line-height:1.05;text-shadow:0 0 .8vw #00ff9d}
 .teamScore span{color:#00ff9d}.overs{font-size:1.3vw;white-space:nowrap}.overs b{color:#00ff9d}
@@ -32,23 +35,27 @@ grid-template-columns:12% 13.5% 26% 15% 13% 11.5% 9%}
 .sub{font-size:1.45vw;color:#b3e5fc;white-space:nowrap}.sub b{color:#00ff9d}
 .bowlerName{font-size:2.35vw;font-weight:bold;white-space:nowrap;color:#00e5ff}
 .bowlerFig{font-size:2.5vw;color:#00ff9d;font-weight:900;margin-top:.4vw;text-shadow:0 0 .6vw #00ff9d}
-.target{font-size:1.4vw;line-height:1.45;overflow-wrap:break-word}.target b{color:#00ff9d}
+.target{font-size:1.4vw;line-height:1.45}.target b{color:#00ff9d}
 .label{text-align:center;font-size:1.2vw;font-weight:bold;margin-bottom:.6vw;white-space:nowrap;color:#00e5ff}
 .balls{text-align:center;white-space:nowrap}
 .ball{display:inline-flex;width:2.7vw;height:2.7vw;border-radius:50%;background:#0b1226;
 border:.16vw solid #00e5ff;align-items:center;justify-content:center;font-weight:900;font-size:1.25vw;margin:0 .12vw;box-shadow:0 0 .7vw #00e5ff}
-.W{background:#ff1744!important;box-shadow:0 0 .9vw #ff1744}.f{background:#00c853!important}.s{background:#b400ff!important;box-shadow:0 0 .9vw #b400ff}
+.W{background:#ff1744!important}.f{background:#00c853!important}.s{background:#b400ff!important}
 .vs{text-align:center}.vs small{color:#00ff9d;font-weight:900;font-size:1.4vw}
 .vs b{display:block;color:#00e5ff;text-shadow:0 0 .8vw #00e5ff;white-space:nowrap;line-height:1.15}
-#full{position:fixed;inset:2vw;background:#020617f2;border:2px solid #00e5ff;border-radius:18px;padding:18px;display:none;overflow:auto;z-index:5;font-size:1.6vw;box-shadow:0 0 2vw #00e5ff}
+#full{position:fixed;inset:2vw;background:#020617f2;border:2px solid #00e5ff;border-radius:18px;padding:18px;display:none;overflow:auto;z-index:5;font-size:1.6vw}
 table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #00e5ff33;text-align:left}
 #anim{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:9;pointer-events:none}
-#anim div{font-size:9vw;font-weight:900;color:#fff;text-shadow:0 0 30px #00ff9d,0 0 60px #00e5ff,0 8px 0 #b400ff;animation:pop 1s ease infinite alternate;text-align:center}
-@keyframes pop{from{transform:scale(.85) rotate(-2deg)}to{transform:scale(1.08) rotate(2deg)}}
+#anim div{font-size:9vw;font-weight:900;text-shadow:0 0 30px #00ff9d,0 0 60px #00e5ff;animation:pop 1s ease infinite alternate}
+@keyframes pop{from{transform:scale(.85)}to{transform:scale(1.08)}}
 </style></head><body>
 <div id="control"><h2>🏏 Raihan Live Neon</h2><div id="sync">Connecting...</div>
 <div class="card"><h3>Match Setup</h3>
-<input id="t1" value="BAK"><input id="t2" value="RAI"><input id="overs" type="number" value="20">
+<label>Team 1 Name</label><input id="t1" value="BAK">
+<label>Team 1 Logo</label><input type="file" accept="image/*" onchange="readLogo(this,1)"><img id="prev1" class="logoPrev">
+<label>Team 2 Name</label><input id="t2" value="RAI">
+<label>Team 2 Logo</label><input type="file" accept="image/*" onchange="readLogo(this,2)"><img id="prev2" class="logoPrev">
+<label>Overs</label><input id="overs" type="number" value="20">
 <label>Toss Winner</label><select id="tossWinner"></select>
 <label>Decision</label><select id="tossDecision"><option>Bat</option><option>Bowl</option></select>
 <label>Batting Team XI</label><textarea id="batTeam" rows="6">Rahim
@@ -89,8 +96,7 @@ Fahim</textarea>
 <select id="wtype"><option>Bowled</option><option>Caught</option><option>LBW</option><option>Run Out</option><option>Stumped</option><option>Hit Wicket</option></select>
 <button class="wkt" onclick="wicket()">WICKET</button>
 <button class="util" onclick="undo()">Undo</button><button class="util" onclick="swap()">Swap Strike</button>
-<button class="util" onclick="innings()">Innings Break</button>
-<button class="util" onclick="result()">Result</button></div>
+<button class="util" onclick="innings()">Innings Break</button><button class="util" onclick="result()">Result</button></div>
 <div class="card"><h3>Overlay</h3>
 <button class="util" onclick="showGraphic('none')">Scorebar</button>
 <button class="util" onclick="showGraphic('summary')">Match Summary</button></div>
@@ -99,27 +105,33 @@ Fahim</textarea>
 <div id="wrap"><div id="courtesy">Courtesy - MD RAIHAN KHAN</div><div class="bar" id="bar"></div></div></div>
 <script>
 const TOPIC='raihan/live/neon209a59';
-let isOverlay=location.href.includes('overlay');
+let isOverlay=location.href.includes('overlay'),pendingLogo={1:'',2:''};
 if(isOverlay){document.body.style.background='transparent';document.body.style.padding='0';
-document.getElementById('control').style.display='none';
-document.getElementById('overlay').style.display='block'}
+control.style.display='none';overlay.style.display='block'}
 let S=isOverlay?null:JSON.parse(localStorage.getItem('neonMatch')||'null'),hist=[];
 let client=mqtt.connect('wss://broker.hivemq.com:8884/mqtt');
-client.on('connect',()=>{
-if(!isOverlay)sync.innerHTML='✅ Connected<br>Prism Overlay Link:<br>'+location.origin+location.pathname+'?overlay';
+client.on('connect',()=>{if(!isOverlay)sync.innerHTML='✅ Connected<br>Prism Overlay Link:<br>'+location.origin+location.pathname+'?overlay';
 client.subscribe(TOPIC,{qos:1});if(!isOverlay&&S)publish()});
 client.on('message',(t,m)=>{if(isOverlay){try{S=JSON.parse(m.toString());render()}catch(e){}}});
-client.on('error',e=>{if(!isOverlay)sync.textContent='❌ '+e.message});
 function publish(){if(client.connected)client.publish(TOPIC,JSON.stringify(S),{qos:1,retain:true});
 if(!isOverlay)sync.innerHTML='✅ Sent to Overlay '+new Date().toLocaleTimeString()+'<br>Prism Overlay Link:<br>'+location.origin+location.pathname+'?overlay'}
 function save(){localStorage.setItem('neonMatch',JSON.stringify(S));publish();render()}
 function fillToss(){tossWinner.innerHTML=`<option>${t1.value}</option><option>${t2.value}</option>`}
 if(!isOverlay){t1.oninput=fillToss;t2.oninput=fillToss;fillToss()}
-function fs(name,max,width){let n=(name||'').length;return Math.min(max,width/Math.max(n,1)*1.55).toFixed(2)}
+function readLogo(input,which){let file=input.files[0];if(!file)return;
+let img=new Image();img.onload=()=>{let c=document.createElement('canvas');c.width=c.height=220;
+let x=c.getContext('2d'),s=Math.min(img.width,img.height);
+x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,220,220);
+let data=c.toDataURL('image/jpeg',.72);pendingLogo[which]=data;
+let p=document.getElementById('prev'+which);p.src=data;p.style.display='block';
+if(S){if(which==1)S.logo1=data;else S.logo2=data;save()}};
+img.src=URL.createObjectURL(file)}
+function fs(name,max,width){return Math.min(max,width/Math.max((name||'').length,1)*1.55).toFixed(2)}
 function setup(){let bat=batTeam.value.split('\n').filter(Boolean),bowl=bowlTeam.value.split('\n').filter(Boolean);
 let first=tossDecision.value=='Bat'?tossWinner.value:(tossWinner.value==t1.value?t2.value:t1.value);
-if(first!=t1.value)[bat,bowl]=[bowl,bat];
-S={t1:first,t2:first==t1.value?t2.value:t1.value,totalOvers:+overs.value,
+let logo1=pendingLogo[1],logo2=pendingLogo[2];
+if(first!=t1.value){[bat,bowl]=[bowl,bat];[logo1,logo2]=[logo2,logo1]}
+S={t1:first,t2:first==t1.value?t2.value:t1.value,logo1,logo2,totalOvers:+overs.value,
 runs:0,wkts:0,balls:0,target:0,inn:1,last:[],thisOver:[],fow:[],partnership:{r:0,b:0},
 lastWicket:'',graphic:'none',result:'',anim:{text:'',ts:0},
 toss:tossWinner.value+' won toss & chose to '+tossDecision.value,
@@ -132,28 +144,25 @@ function add(label,runs,legal=true){S.runs+=runs;cw().r+=runs;S.partnership.r+=r
 if(legal){S.balls++;cw().balls++;S.partnership.b++}
 S.last.push(label);S.last=S.last.slice(-6);S.thisOver.push(label);
 if(runs%2)[S.striker,S.non]=[S.non,S.striker];
-if(legal&&S.balls%6==0){S.thisOver=[];[S.striker,S.non]=[S.non,S.striker];
-alert('Over sesh, notun bowler select koro')}save()}
+if(legal&&S.balls%6==0){S.thisOver=[];[S.striker,S.non]=[S.non,S.striker];alert('Over sesh, notun bowler select koro')}save()}
 function ball(r){snap();cb().r+=r;cb().b++;if(r==4)cb().f++;if(r==6)cb().s++;
 if(r==4)animate('FOUR! 🔥');if(r==6)animate('SIX! 🚀');add(r,r)}
 function extra(type){snap();let r=+prompt(type+' mot run?','1')||1;
 if(type=='WD'||type=='NB')add(type,r,false);else{cb().b++;add(type,r)}}
 function wicket(){snap();cb().b++;cb().out=wtype.value;if(wtype.value!='Run Out')cw().w++;S.wkts++;
 S.lastWicket=cb().n+' '+cb().r+' ('+cb().b+') '+wtype.value;
-S.fow.push(S.wkts+'-'+S.runs+' ('+cb().n+', '+ov(S.balls+1)+' ov)');
-animate('WICKET! ☝️');
+S.fow.push(S.wkts+'-'+S.runs+' ('+cb().n+', '+ov(S.balls+1)+' ov)');animate('WICKET! ☝️');
 let next=S.bats.findIndex((p,i)=>!p.out&&i!=S.striker&&i!=S.non);add('W',0);
 S.partnership={r:0,b:0};if(next>=0)S.striker=next;save()}
 function undo(){if(hist.length){S=JSON.parse(hist.pop());save()}}
-function innings(){snap();S.target=S.runs+1;S.inn=2;[S.t1,S.t2]=[S.t2,S.t1];
+function innings(){snap();S.target=S.runs+1;S.inn=2;[S.t1,S.t2]=[S.t2,S.t1];[S.logo1,S.logo2]=[S.logo2,S.logo1];
 let bat=S.bowls.map(p=>p.n),bowl=S.bats.map(p=>p.n);
 S.bats=bat.map(n=>({n,r:0,b:0,f:0,s:0,out:''}));S.bowls=bowl.map(n=>({n,balls:0,r:0,w:0}));
 Object.assign(S,{runs:0,wkts:0,balls:0,last:[],thisOver:[],fow:[],striker:0,non:1,bowler:0,partnership:{r:0,b:0}});save()}
 function result(){snap();S.result=prompt('Result lekho','');save()}
 function changePlayer(){S.striker=+striker.value;S.non=+non.value;S.bowler=+bowler.value;save()}
 function showGraphic(g){S.graphic=g;save()} function ov(b){return Math.floor(b/6)+'.'+b%6}
-function summaryHTML(){return '<h2>Match Summary</h2><h2>'+S.t1+' '+S.runs+'/'+S.wkts+
-' ('+ov(S.balls)+' ov) vs '+S.t2+(S.target?' | Target '+S.target:'')+'</h2>'+
+function summaryHTML(){return '<h2>Match Summary</h2><h2>'+S.t1+' '+S.runs+'/'+S.wkts+' ('+ov(S.balls)+' ov) vs '+S.t2+(S.target?' | Target '+S.target:'')+'</h2>'+
 (S.result?'<h3>'+S.result+'</h3>':'')+
 '<table><tr><th>Batter</th><th></th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>'+
 S.bats.map(p=>`<tr><td>${p.n}</td><td>${p.out}</td><td>${p.r}</td><td>${p.b}</td><td>${p.f}</td><td>${p.s}</td><td>${p.b?(p.r/p.b*100).toFixed(1):'-'}</td></tr>`).join('')+
@@ -161,9 +170,8 @@ S.bats.map(p=>`<tr><td>${p.n}</td><td>${p.out}</td><td>${p.r}</td><td>${p.b}</td
 S.bowls.map(p=>`<tr><td>${p.n}</td><td>${ov(p.balls)}</td><td>${p.r}</td><td>${p.w}</td><td>${p.balls?(p.r/(p.balls/6)).toFixed(2):'-'}</td></tr>`).join('')+
 '</table><h3>Fall of Wickets</h3>'+(S.fow.join('<br>')||'No wicket yet')}
 function render(){if(!S){bar.innerHTML='<div class="cell">Waiting for Control...</div>';return}
-let crr=S.balls?(S.runs/(S.balls/6)).toFixed(2):'0.00';
-let left=S.totalOvers*6-S.balls,need=S.target?Math.max(0,S.target-S.runs):0;
-let rrr=S.target&&left?(need/(left/6)).toFixed(2):'-';
+let crr=S.balls?(S.runs/(S.balls/6)).toFixed(2):'0.00',left=S.totalOvers*6-S.balls;
+let need=S.target?Math.max(0,S.target-S.runs):0,rrr=S.target&&left?(need/(left/6)).toFixed(2):'-';
 if(!isOverlay){score.textContent=`${S.t1} ${S.runs}/${S.wkts} (${ov(S.balls)}) vs ${S.t2}`;
 info.innerHTML=`${S.toss} | ${S.inn==1?'1st':'2nd'} Innings<br>Partnership ${S.partnership.r} (${S.partnership.b}) | Last Wicket ${S.lastWicket||'-'}<br>This Over: ${S.thisOver.join(' ')}`;
 striker.innerHTML=S.bats.map((p,i)=>`<option value="${i}" ${i==S.striker?'selected':''}>${p.n}</option>`).join('');
@@ -171,27 +179,25 @@ non.innerHTML=S.bats.map((p,i)=>`<option value="${i}" ${i==S.non?'selected':''}>
 bowler.innerHTML=S.bowls.map((p,i)=>`<option value="${i}" ${i==S.bowler?'selected':''}>${p.n}</option>`).join('');
 card.innerHTML=summaryHTML()}
 bar.innerHTML=`
-<div class="cell"><img class="logoImg" src="logo.png" onerror="this.outerHTML='<b style=font-size:1.7vw;color:#00ff9d>NTB</b>'">
-<div class="live">● LIVE</div></div>
-<div class="cell"><div class="teamName" style="font-size:${fs(S.t1,2.5,12)}vw">${S.t1}</div>
+<div class="cell"><img class="logoImg" src="logo.png" onerror="this.outerHTML='<b style=color:#00ff9d>NTB</b>'"><div class="live">● LIVE</div></div>
+<div class="cell"><div class="teamTop">${S.logo1?`<img class="teamLogo" src="${S.logo1}">`:''}
+<div class="teamName" style="font-size:${fs(S.t1,2.3,S.logo1?8.5:12)}vw">${S.t1}</div></div>
 <div class="teamScore">${S.runs}<span>/</span>${S.wkts}</div>
 <div class="overs">Overs <b>${ov(S.balls)}</b>/${S.totalOvers}</div></div>
 <div class="cell">
 <div class="batRow"><span>● ${cb().n}*</span><span><b>${cb().r}</b> <small>(${cb().b}) 4s:${cb().f} 6s:${cb().s}</small></span></div>
 <div class="batRow"><span>&nbsp;&nbsp;${S.bats[S.non].n}</span><span><b>${S.bats[S.non].r}</b> <small>(${S.bats[S.non].b}) 4s:${S.bats[S.non].f} 6s:${S.bats[S.non].s}</small></span></div>
 <div class="sub">Partnership <b>${S.partnership.r}</b> (${S.partnership.b})</div></div>
-<div class="cell"><div class="bowlerName">🏏 ${cw().n}</div>
-<div class="bowlerFig">${ov(cw().balls)}-${cw().r}-${cw().w}</div>
+<div class="cell"><div class="bowlerName">🏏 ${cw().n}</div><div class="bowlerFig">${ov(cw().balls)}-${cw().r}-${cw().w}</div>
 <div class="sub">This Over: <b>${S.thisOver.join(' ')||'-'}</b></div></div>
-<div class="cell"><div class="target">${S.result?'<b>'+S.result+'</b>':S.target?`Target <b>${S.target}</b><br>Need <b>${need}</b> off <b>${left}</b> balls`:`${S.inn==1?'1st':'2nd'} Innings<br>${S.toss}`}<br>
-CRR <b>${crr}</b> | RRR <b>${rrr}</b></div></div>
+<div class="cell"><div class="target">${S.result?'<b>'+S.result+'</b>':S.target?`Target <b>${S.target}</b><br>Need <b>${need}</b> off <b>${left}</b> balls`:`${S.inn==1?'1st':'2nd'} Innings<br>${S.toss}`}<br>CRR <b>${crr}</b> | RRR <b>${rrr}</b></div></div>
 <div class="cell"><div class="label">LAST 6 BALLS</div><div class="balls">
 ${S.last.map(x=>`<span class="ball ${x=='W'?'W':x==4?'f':x==6?'s':''}">${x}</span>`).join('')}</div>
 <div class="sub" style="text-align:center">Last Wkt: ${S.lastWicket||'-'}</div></div>
-<div class="cell vs"><small>VS</small><b style="font-size:${fs(S.t2,2.9,7.5)}vw">${S.t2}</b></div>`;
+<div class="cell vs"><small>VS</small>${S.logo2?`<img class="vsLogo" src="${S.logo2}">`:''}
+<b style="font-size:${fs(S.t2,2.6,7.5)}vw">${S.t2}</b></div>`;
 let showAnim=S.anim&&Date.now()-S.anim.ts<4000;
 anim.style.display=showAnim?'flex':'none';if(showAnim)animText.textContent=S.anim.text;
-full.innerHTML=S.graphic=='summary'?summaryHTML():'';
-full.style.display=S.graphic=='summary'?'block':'none'}
+full.innerHTML=S.graphic=='summary'?summaryHTML():'';full.style.display=S.graphic=='summary'?'block':'none'}
 render();
 </script></body></html>
