@@ -1,46 +1,50 @@
 <!DOCTYPE html>
 <html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Raihan Live Black Pro</title>
+<title>Raihan Live Neon</title>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <style>
-body{font-family:Arial;background:#0a0a0a;color:#fff;margin:0;padding:12px}
+body{font-family:Arial;background:#020617;color:#fff;margin:0;padding:12px}
 button{padding:13px;margin:4px;border:0;border-radius:10px;font-size:17px;font-weight:bold;cursor:pointer}
-.run{background:#fff}.four{background:#c9a227}.six{background:#7b2cff;color:#fff}
-.wkt{background:#e60012;color:#fff}.extra{background:#ffb300}.util{background:#222;color:#f5d76e;border:1px solid #c9a227}
-input,select,textarea{width:100%;padding:10px;margin:5px 0;border-radius:8px;border:1px solid #444;background:#161616;color:#fff;box-sizing:border-box}
-.card{background:#141414;border:1px solid #c9a22755;padding:12px;border-radius:14px;margin:10px 0}
-#overlay{display:none}#sync{word-break:break-all;line-height:1.6;color:#f5d76e}
-#wrap{position:fixed;left:1.5vw;right:1.5vw;bottom:2vw;z-index:3;filter:drop-shadow(0 .6vw 1.2vw #000)}
-#courtesy{display:inline-block;background:linear-gradient(180deg,#fff3c4,#f5d76e 45%,#c9a227);
-color:#000;font-weight:900;font-size:1.6vw;letter-spacing:.05vw;padding:.6vw 3.6vw .6vw 1.7vw;margin-left:2.2vw;
-border:.14vw solid #8a6d12;border-bottom:0;clip-path:polygon(3% 0,97% 0,100% 100%,0 100%)}
-.bar{margin-top:-1px;background:linear-gradient(180deg,#2a2a2a,#050505 60%);
-border:.16vw solid #c9a227;border-radius:1.4vw;display:grid;overflow:hidden;
+.run{background:#fff}.four{background:#00e5ff}.six{background:#b400ff;color:#fff}
+.wkt{background:#ff1744;color:#fff}.extra{background:#ffea00}.util{background:#0b1226;color:#00ff9d;border:1px solid #00e5ff}
+input,select,textarea{width:100%;padding:10px;margin:5px 0;border-radius:8px;border:1px solid #00e5ff66;background:#0b1226;color:#fff;box-sizing:border-box}
+.card{background:#0b1226;border:1px solid #00e5ff55;padding:12px;border-radius:14px;margin:10px 0;box-shadow:0 0 14px #00e5ff33}
+#overlay{display:none}#sync{word-break:break-all;line-height:1.6;color:#00ff9d}
+#wrap{position:fixed;left:1.5vw;right:1.5vw;bottom:2vw;z-index:3;filter:drop-shadow(0 0 1.2vw #00e5ff88)}
+#courtesy{display:inline-block;background:linear-gradient(90deg,#00ff9d,#00e5ff);
+color:#001018;font-weight:900;font-size:1.6vw;letter-spacing:.05vw;padding:.6vw 3.6vw .6vw 1.7vw;margin-left:2.2vw;
+border:.14vw solid #00ff9d;border-bottom:0;clip-path:polygon(3% 0,97% 0,100% 100%,0 100%);
+box-shadow:0 0 1.4vw #00ff9d}
+.bar{margin-top:-1px;background:linear-gradient(180deg,#0f1b3d,#020617 60%);
+border:.16vw solid #00e5ff;border-radius:1.4vw;display:grid;overflow:hidden;
+box-shadow:0 0 1.6vw #00e5ff, inset 0 0 1.2vw #00ff9d33;
 grid-template-columns:13.5% 11% 27% 16% 14% 11% 7.5%}
-.cell{padding:.8vw .9vw;border-left:1px solid #c9a22755;display:flex;flex-direction:column;justify-content:center;min-width:0;overflow:hidden}
+.cell{padding:.8vw .9vw;border-left:1px solid #00e5ff55;display:flex;flex-direction:column;justify-content:center;min-width:0;overflow:hidden}
 .cell:first-child{border-left:0;flex-direction:row;align-items:center;gap:.8vw}
-.logoImg{width:6.2vw;height:6.2vw;border-radius:50%;object-fit:cover;border:.24vw solid #c9a227;background:#fff}
-.live{background:#e60012;font-weight:900;font-size:1.4vw;padding:.55vw .9vw;border-radius:.7vw;white-space:nowrap}
-.teamName{font-size:2.5vw;font-weight:900}.teamScore{font-size:3.7vw;font-weight:900;line-height:1.05}
-.teamScore span{color:#f5d76e}.overs{font-size:1.3vw;white-space:nowrap}.overs b{color:#f5d76e}
+.logoImg{width:6.2vw;height:6.2vw;border-radius:50%;object-fit:cover;border:.24vw solid #00ff9d;background:#fff;box-shadow:0 0 1vw #00ff9d}
+.live{background:#ff1744;font-weight:900;font-size:1.4vw;padding:.55vw .9vw;border-radius:.7vw;white-space:nowrap;box-shadow:0 0 1vw #ff1744}
+.teamName{font-size:2.5vw;font-weight:900;color:#00e5ff;text-shadow:0 0 .8vw #00e5ff}
+.teamScore{font-size:3.7vw;font-weight:900;line-height:1.05;text-shadow:0 0 .8vw #00ff9d}
+.teamScore span{color:#00ff9d}.overs{font-size:1.3vw;white-space:nowrap}.overs b{color:#00ff9d}
 .batRow{display:flex;justify-content:space-between;gap:.6vw;font-size:1.65vw;line-height:1.5;white-space:nowrap}
-.batRow b{color:#f5d76e}.batRow small{font-size:1.15vw;color:#ddd}
-.sub{font-size:1.25vw;color:#ddd;white-space:nowrap}.sub b{color:#f5d76e}
-.bowlerName{font-size:1.9vw;white-space:nowrap}.bowlerFig{font-size:1.9vw;color:#f5d76e;font-weight:bold;margin-top:.6vw}
-.target{font-size:1.5vw;line-height:1.45}.target b{color:#f5d76e}
-.label{text-align:center;font-size:1.25vw;font-weight:bold;margin-bottom:.6vw;white-space:nowrap}
+.batRow b{color:#00ff9d;text-shadow:0 0 .6vw #00ff9d}.batRow small{font-size:1.15vw;color:#b3e5fc}
+.sub{font-size:1.25vw;color:#b3e5fc;white-space:nowrap}.sub b{color:#00ff9d}
+.bowlerName{font-size:1.9vw;white-space:nowrap;color:#00e5ff}
+.bowlerFig{font-size:1.9vw;color:#00ff9d;font-weight:bold;margin-top:.6vw;text-shadow:0 0 .6vw #00ff9d}
+.target{font-size:1.5vw;line-height:1.45}.target b{color:#00ff9d}
+.label{text-align:center;font-size:1.25vw;font-weight:bold;margin-bottom:.6vw;white-space:nowrap;color:#00e5ff}
 .balls{text-align:center;white-space:nowrap}
-.ball{display:inline-flex;width:2.9vw;height:2.9vw;border-radius:50%;background:#333;
-border:.16vw solid #c9a227;align-items:center;justify-content:center;font-weight:900;font-size:1.3vw;margin:0 .15vw}
-.W{background:#e60012!important}.f{background:#159947!important}.s{background:#8b2fc9!important}
-.vs{text-align:center}.vs small{color:#f5d76e;font-weight:900;font-size:1.5vw}.vs b{display:block;font-size:2.9vw}
-#full{position:fixed;inset:2vw;background:#050505f2;border:2px solid #c9a227;border-radius:18px;padding:18px;display:none;overflow:auto;z-index:5;font-size:1.6vw}
-table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #ffffff33;text-align:left}
+.ball{display:inline-flex;width:2.9vw;height:2.9vw;border-radius:50%;background:#0b1226;
+border:.16vw solid #00e5ff;align-items:center;justify-content:center;font-weight:900;font-size:1.3vw;margin:0 .15vw;box-shadow:0 0 .7vw #00e5ff}
+.W{background:#ff1744!important;box-shadow:0 0 .9vw #ff1744}.f{background:#00c853!important}.s{background:#b400ff!important;box-shadow:0 0 .9vw #b400ff}
+.vs{text-align:center}.vs small{color:#00ff9d;font-weight:900;font-size:1.5vw}.vs b{display:block;font-size:2.9vw;color:#00e5ff;text-shadow:0 0 .8vw #00e5ff}
+#full{position:fixed;inset:2vw;background:#020617f2;border:2px solid #00e5ff;border-radius:18px;padding:18px;display:none;overflow:auto;z-index:5;font-size:1.6vw;box-shadow:0 0 2vw #00e5ff}
+table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #00e5ff33;text-align:left}
 #anim{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:9;pointer-events:none}
-#anim div{font-size:9vw;font-weight:900;color:#fff;text-shadow:0 0 30px #f5d76e,0 8px 0 #7b2cff;animation:pop 1s ease infinite alternate;text-align:center}
+#anim div{font-size:9vw;font-weight:900;color:#fff;text-shadow:0 0 30px #00ff9d,0 0 60px #00e5ff,0 8px 0 #b400ff;animation:pop 1s ease infinite alternate;text-align:center}
 @keyframes pop{from{transform:scale(.85) rotate(-2deg)}to{transform:scale(1.08) rotate(2deg)}}
 </style></head><body>
-<div id="control"><h2>🏏 Raihan Live Black Pro</h2><div id="sync">Connecting...</div>
+<div id="control"><h2>🏏 Raihan Live Neon</h2><div id="sync">Connecting...</div>
 <div class="card"><h3>Match Setup</h3>
 <input id="t1" value="BAK"><input id="t2" value="RAI"><input id="overs" type="number" value="20">
 <label>Toss Winner</label><select id="tossWinner"></select>
@@ -97,7 +101,7 @@ let isOverlay=location.href.includes('overlay');
 if(isOverlay){document.body.style.background='transparent';
 document.getElementById('control').style.display='none';
 document.getElementById('overlay').style.display='block'}
-let S=isOverlay?null:JSON.parse(localStorage.getItem('blackProMatch')||'null'),hist=[];
+let S=isOverlay?null:JSON.parse(localStorage.getItem('neonMatch')||'null'),hist=[];
 let client=mqtt.connect('wss://broker.hivemq.com:8884/mqtt');
 client.on('connect',()=>{
 if(!isOverlay)sync.innerHTML='✅ Connected<br>Prism Overlay Link:<br>'+location.origin+location.pathname+'?overlay';
@@ -106,7 +110,7 @@ client.on('message',(t,m)=>{if(isOverlay){try{S=JSON.parse(m.toString());render(
 client.on('error',e=>{if(!isOverlay)sync.textContent='❌ '+e.message});
 function publish(){if(client.connected)client.publish(TOPIC,JSON.stringify(S),{qos:1,retain:true});
 if(!isOverlay)sync.innerHTML='✅ Sent to Overlay '+new Date().toLocaleTimeString()+'<br>Prism Overlay Link:<br>'+location.origin+location.pathname+'?overlay'}
-function save(){localStorage.setItem('blackProMatch',JSON.stringify(S));publish();render()}
+function save(){localStorage.setItem('neonMatch',JSON.stringify(S));publish();render()}
 function fillToss(){tossWinner.innerHTML=`<option>${t1.value}</option><option>${t2.value}</option>`}
 if(!isOverlay){t1.oninput=fillToss;t2.oninput=fillToss;fillToss()}
 function setup(){let bat=batTeam.value.split('\n').filter(Boolean),bowl=bowlTeam.value.split('\n').filter(Boolean);
@@ -164,7 +168,7 @@ non.innerHTML=S.bats.map((p,i)=>`<option value="${i}" ${i==S.non?'selected':''}>
 bowler.innerHTML=S.bowls.map((p,i)=>`<option value="${i}" ${i==S.bowler?'selected':''}>${p.n}</option>`).join('');
 card.innerHTML=summaryHTML()}
 bar.innerHTML=`
-<div class="cell"><img class="logoImg" src="logo.png" onerror="this.outerHTML='<b style=font-size:1.7vw;color:#f5d76e>NTB</b>'">
+<div class="cell"><img class="logoImg" src="logo.png" onerror="this.outerHTML='<b style=font-size:1.7vw;color:#00ff9d>NTB</b>'">
 <div class="live">● LIVE</div></div>
 <div class="cell"><div class="teamName">${S.t1}</div>
 <div class="teamScore">${S.runs}<span>/</span>${S.wkts}</div>
