@@ -46,8 +46,22 @@ border:.16vw solid #00e5ff;align-items:center;justify-content:center;font-weight
 .vs b{display:block;color:#00e5ff;text-shadow:0 0 .8vw #00e5ff;white-space:nowrap;line-height:1.15}
 .winBar{height:.9vw;background:#ff1744;border-radius:1vw;overflow:hidden;margin-top:.4vw;border:1px solid #fff3}
 .winFill{height:100%;background:linear-gradient(90deg,#00ff9d,#00e5ff);transition:width .6s}
-#full{position:fixed;inset:2vw;background:#020617f2;border:2px solid #00e5ff;border-radius:18px;padding:18px;display:none;overflow:auto;z-index:5;font-size:1.6vw}
+#full{position:fixed;inset:2vw;background:#0a7a2e;border:2px solid #fff;border-radius:10px;padding:0;display:none;overflow:hidden;z-index:5}
 table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #00e5ff33;text-align:left}
+/* MATCH SUMMARY - ছবির মতো */
+.sumWrap{background:#0a7a2e;background-image:linear-gradient(45deg,rgba(255,255,255,.06) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.06) 75%),linear-gradient(45deg,rgba(255,255,255,.06) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.06) 75%);background-size:22px 22px;background-position:0 0,11px 11px;min-height:100%;padding:14px 16px 18px;color:#fff;font-family:Arial}
+.sumTitle{text-align:center;font-size:2.4vw;font-weight:900;letter-spacing:.2vw;margin:2px 0 12px;text-shadow:0 2px 0 #000}
+.sumInn{margin-bottom:12px}
+.sumHead{background:#c81e1e;display:flex;justify-content:space-between;align-items:center;padding:8px 14px;font-weight:900;font-size:1.7vw;letter-spacing:.05vw}
+.sumHead .sc{font-size:1.9vw}
+.sumBody{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:2px solid #fff}
+.sumCol{padding:8px 14px}
+.sumCol+.sumCol{border-left:1px solid rgba(255,255,255,.5)}
+.sumRow{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.35);font-size:1.55vw;font-weight:700}
+.sumRow span:last-child{white-space:nowrap}
+.sumRow .notout{color:#ffea00}
+.sumResult{background:#c81e1e;text-align:center;font-weight:900;font-size:1.8vw;padding:10px;border-radius:6px;margin-top:6px;letter-spacing:.05vw}
+.sumWin{font-size:1.3vw;text-align:center;margin-top:8px;opacity:.95}
 #anim{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:9;pointer-events:none}
 #anim div{font-size:9vw;font-weight:900;text-shadow:0 0 30px #00ff9d,0 0 60px #00e5ff;animation:pop 1s ease infinite alternate;text-align:center;line-height:1.1}
 #anim small{display:block;font-size:3.2vw;color:#fff;text-shadow:0 0 20px #00e5ff}
@@ -168,7 +182,7 @@ let logo1=pendingLogo[1],logo2=pendingLogo[2];
 if(first!=t1.value){[bat,bowl]=[bowl,bat];[logo1,logo2]=[logo2,logo1]}
 S={t1:first,t2:first==t1.value?t2.value:t1.value,logo1,logo2,totalOvers:+overs.value,
 runs:0,wkts:0,balls:0,target:0,inn:1,last:[],thisOver:[],fow:[],partnership:{r:0,b:0},
-lastWicket:'',graphic:'none',result:'',anim:{text:'',ts:0},freeHit:false,
+lastWicket:'',graphic:'none',result:'',anim:{text:'',ts:0},freeHit:false,first:null,
 toss:tossWinner.value+' won toss & chose to '+tossDecision.value,
 bats:bat.map(n=>({n,r:0,b:0,f:0,s:0,out:''})),bowls:bowl.map(n=>({n,balls:0,r:0,w:0})),
 striker:0,non:1,bowler:0};save()}
@@ -198,21 +212,29 @@ let next=S.bats.findIndex((p,i)=>!p.out&&i!=S.striker&&i!=S.non);add('W',0);
 S.partnership={r:0,b:0};if(next>=0)S.striker=next;
 if(S.freeHit){S.freeHit=false}save()}
 function undo(){if(hist.length){S=JSON.parse(hist.pop());save()}}
-function innings(){snap();S.target=S.runs+1;S.inn=2;[S.t1,S.t2]=[S.t2,S.t1];[S.logo1,S.logo2]=[S.logo2,S.logo1];
+function innings(){snap();S.first={team:S.t1,runs:S.runs,wkts:S.wkts,balls:S.balls,bats:JSON.parse(JSON.stringify(S.bats)),bowls:JSON.parse(JSON.stringify(S.bowls))};
+S.target=S.runs+1;S.inn=2;[S.t1,S.t2]=[S.t2,S.t1];[S.logo1,S.logo2]=[S.logo2,S.logo1];
 let bat=S.bowls.map(p=>p.n),bowl=S.bats.map(p=>p.n);
 S.bats=bat.map(n=>({n,r:0,b:0,f:0,s:0,out:''}));S.bowls=bowl.map(n=>({n,balls:0,r:0,w:0}));
 Object.assign(S,{runs:0,wkts:0,balls:0,last:[],thisOver:[],fow:[],striker:0,non:1,bowler:0,partnership:{r:0,b:0},freeHit:false});save()}
 function result(){snap();S.result=prompt('Result lekho','');save()}
 function changePlayer(){S.striker=+striker.value;S.non=+non.value;S.bowler=+bowler.value;save()}
 function showGraphic(g){S.graphic=g;save()} function ov(b){return Math.floor(b/6)+'.'+b%6}
-function summaryHTML(){return '<h2>Match Summary</h2><h2>'+S.t1+' '+S.runs+'/'+S.wkts+' ('+ov(S.balls)+' ov) vs '+S.t2+(S.target?' | Target '+S.target:'')+'</h2>'+
-'<h3>Win Probability: '+S.t1+' '+winProb()+'% - '+S.t2+' '+(100-winProb())+'%</h3>'+
-(S.result?'<h3>'+S.result+'</h3>':'')+
-'<table><tr><th>Batter</th><th></th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>'+
-S.bats.map(p=>`<tr><td>${p.n}</td><td>${p.out}</td><td>${p.r}</td><td>${p.b}</td><td>${p.f}</td><td>${p.s}</td><td>${p.b?(p.r/p.b*100).toFixed(1):'-'}</td></tr>`).join('')+
-'</table><h3>Bowling</h3><table><tr><th>Bowler</th><th>O</th><th>R</th><th>W</th><th>Econ</th></tr>'+
-S.bowls.map(p=>`<tr><td>${p.n}</td><td>${ov(p.balls)}</td><td>${p.r}</td><td>${p.w}</td><td>${p.balls?(p.r/(p.balls/6)).toFixed(2):'-'}</td></tr>`).join('')+
-'</table><h3>Fall of Wickets</h3>'+(S.fow.join('<br>')||'No wicket yet')}
+function innHTML(d,cur){
+let bats=d.bats.filter(p=>p.b>0||p.r>0||p.out||cur&&d.bats.indexOf(p)==S.striker||cur&&d.bats.indexOf(p)==S.non);
+if(!bats.length)bats=d.bats.slice(0,2);
+let bowls=d.bowls.filter(p=>p.balls>0);
+if(!bowls.length)bowls=d.bowls.slice(0,2);
+return `<div class="sumInn"><div class="sumHead"><span>🏏 ${d.team}</span><span>${ov(d.balls)} OVERS</span><span class="sc">${d.runs}-${d.wkts}</span></div>
+<div class="sumBody"><div class="sumCol">${bats.map(p=>`<div class="sumRow"><span>${p.n} ${!p.out&&cur?'*':''}</span><span class="${!p.out&&cur?'notout':''}">${p.r}${!p.out&&cur?'*':''} &nbsp; ${p.b}</span></div>`).join('')}</div>
+<div class="sumCol">${bowls.map(p=>`<div class="sumRow"><span>${p.n}</span><span>${p.w}-${p.r} &nbsp; ${ov(p.balls)}</span></div>`).join('')}</div></div></div>`}
+function summaryHTML(){
+let list=[];
+if(S.first)list.push(S.first);
+list.push({team:S.t1,runs:S.runs,wkts:S.wkts,balls:S.balls,bats:S.bats,bowls:S.bowls});
+return `<div class="sumWrap"><div class="sumTitle">MATCH SUMMARY</div>${list.map((d,i)=>innHTML(d,i==list.length-1&&!S.result)).join('')}
+${S.result?`<div class="sumResult">${S.result.toUpperCase()}</div>`:''}
+<div class="sumWin">Win Probability: ${S.t1} ${winProb()}% - ${S.t2} ${100-winProb()}%</div></div>`}
 function render(){if(!S){bar.innerHTML='<div class="cell">Waiting for Control...</div>';return}
 let wp=winProb();
 let crr=S.balls?(S.runs/(S.balls/6)).toFixed(2):'0.00',left=S.totalOvers*6-S.balls;
