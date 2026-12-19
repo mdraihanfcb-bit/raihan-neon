@@ -63,6 +63,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px so
 #resultBanner{position:fixed;left:.6vw;right:.6vw;bottom:1.6vw;display:none;align-items:center;justify-content:center;gap:1.2vw;z-index:8;background:linear-gradient(90deg,#00ff9d,#00e5ff);color:#001018;border-radius:1.4vw;padding:1.4vw 2vw;box-shadow:0 0 2.5vw #00ff9d;text-align:center}
 #resultBanner img{width:5vw;height:5vw;flex:none;border-radius:50%;object-fit:cover;background:#fff;border:.2vw solid #fff}
 #resultBanner span{font-size:3.4vw;font-weight:900;white-space:nowrap}
+#freeHit{position:fixed;left:.6vw;bottom:10.5vw;display:none;z-index:8;background:#ffea00;color:#000;font-weight:900;font-size:2vw;padding:.5vw 1.6vw;border-radius:1vw;box-shadow:0 0 2vw #ffea00;transform:skewX(-8deg)}
 </style></head><body>
 <div id="control"><h2>🏏 Raihan Live Neon</h2><div id="sync">Connecting...</div>
 <div class="card"><h3>Match Setup</h3>
@@ -122,7 +123,7 @@ Fahim</textarea>
 <button class="util" onclick="showGraphic('none')">Scorebar</button>
 <button class="util" onclick="showGraphic('summary')">Match Summary</button></div>
 <div class="card"><div id="card"></div></div></div>
-<div id="overlay"><div id="full"></div><div id="anim"><div id="animText"></div></div><div id="drs"></div><div id="resultBanner"></div>
+<div id="overlay"><div id="full"></div><div id="anim"><div id="animText"></div></div><div id="drs"></div><div id="resultBanner"></div><div id="freeHit">FREE HIT</div>
 <div id="wrap"><div id="courtesy">Courtesy - MD RAIHAN KHAN</div><div class="bar" id="bar"></div></div></div>
 <script>
 const TOPIC='raihan/live/neon209a59';
@@ -154,7 +155,7 @@ let logo1=pendingLogo[1],logo2=pendingLogo[2];
 if(first!=t1.value){[bat,bowl]=[bowl,bat];[logo1,logo2]=[logo2,logo1]}
 S={t1:first,t2:first==t1.value?t2.value:t1.value,logo1,logo2,totalOvers:+overs.value,
 runs:0,wkts:0,balls:0,target:0,inn:1,last:[],thisOver:[],fow:[],partnership:{r:0,b:0},
-lastWicket:'',graphic:'none',result:'',anim:{text:'',ts:0},
+lastWicket:'',graphic:'none',result:'',anim:{text:'',ts:0},freeHit:false,
 toss:tossWinner.value+' won toss & chose to '+tossDecision.value,
 bats:bat.map(n=>({n,r:0,b:0,f:0,s:0,out:''})),bowls:bowl.map(n=>({n,balls:0,r:0,w:0})),
 striker:0,non:1,bowler:0};save()}
@@ -167,19 +168,27 @@ S.last.push(label);S.last=S.last.slice(-6);S.thisOver.push(label);
 if(runs%2)[S.striker,S.non]=[S.non,S.striker];
 if(legal&&S.balls%6==0){S.thisOver=[];[S.striker,S.non]=[S.non,S.striker];alert('Over sesh, notun bowler select koro')}save()}
 function ball(r){snap();cb().r+=r;cb().b++;if(r==4)cb().f++;if(r==6)cb().s++;
-if(r==4)animate('FOUR! 🔥');if(r==6)animate('SIX! 🚀');add(r,r)}
+if(r==4)animate('FOUR! 🔥');if(r==6)animate('SIX! 🚀');add(r,r);
+if(S.freeHit){S.freeHit=false;save()}}
 function extra(type){snap();let r=+prompt(type+' mot run?','1')||1;
-if(type=='WD'||type=='NB')add(type,r,false);else{cb().b++;add(type,r)}}
-function wicket(){snap();cb().b++;cb().out=wtype.value;if(wtype.value!='Run Out')cw().w++;S.wkts++;
+if(type=='WD'){S.runs+=r;cw().r+=r;S.partnership.r+=r;S.last.push('WD');S.last=S.last.slice(-6);S.thisOver.push('WD');
+if((r-1)%2)[S.striker,S.non]=[S.non,S.striker];save();return}
+if(type=='NB'){let batRuns=r-1;cb().r+=batRuns;if(batRuns==4)cb().f++;if(batRuns==6)cb().s++;
+S.runs+=r;cw().r+=r;S.partnership.r+=r;S.last.push('NB');S.last=S.last.slice(-6);S.thisOver.push('NB');
+if(batRuns%2)[S.striker,S.non]=[S.non,S.striker];S.freeHit=true;animate('FREE HIT!');save();return}
+cb().b++;add(type,r);if(S.freeHit){S.freeHit=false;save()}}
+function wicket(){snap();if(S.freeHit&&wtype.value!='Run Out'){alert('Free Hit-e Run Out chara out hobe na');S.freeHit=false;cb().b++;add('W',0);save();return}
+cb().b++;cb().out=wtype.value;if(wtype.value!='Run Out')cw().w++;S.wkts++;
 S.lastWicket=cb().n+' '+cb().r+' ('+cb().b+') '+wtype.value;
 S.fow.push(S.wkts+'-'+S.runs+' ('+cb().n+', '+ov(S.balls+1)+' ov)');animate('WICKET! ☝️');
 let next=S.bats.findIndex((p,i)=>!p.out&&i!=S.striker&&i!=S.non);add('W',0);
-S.partnership={r:0,b:0};if(next>=0)S.striker=next;save()}
+S.partnership={r:0,b:0};if(next>=0)S.striker=next;
+if(S.freeHit){S.freeHit=false}save()}
 function undo(){if(hist.length){S=JSON.parse(hist.pop());save()}}
 function innings(){snap();S.target=S.runs+1;S.inn=2;[S.t1,S.t2]=[S.t2,S.t1];[S.logo1,S.logo2]=[S.logo2,S.logo1];
 let bat=S.bowls.map(p=>p.n),bowl=S.bats.map(p=>p.n);
 S.bats=bat.map(n=>({n,r:0,b:0,f:0,s:0,out:''}));S.bowls=bowl.map(n=>({n,balls:0,r:0,w:0}));
-Object.assign(S,{runs:0,wkts:0,balls:0,last:[],thisOver:[],fow:[],striker:0,non:1,bowler:0,partnership:{r:0,b:0}});save()}
+Object.assign(S,{runs:0,wkts:0,balls:0,last:[],thisOver:[],fow:[],striker:0,non:1,bowler:0,partnership:{r:0,b:0},freeHit:false});save()}
 function result(){snap();S.result=prompt('Result lekho','');save()}
 function changePlayer(){S.striker=+striker.value;S.non=+non.value;S.bowler=+bowler.value;save()}
 function showGraphic(g){S.graphic=g;save()} function ov(b){return Math.floor(b/6)+'.'+b%6}
@@ -225,6 +234,7 @@ let d=drsMap[S.graphic];
 if(d){drs.style.display='flex';drs.className=d.center?'center':'';
 drs.innerHTML=`<div class="drsBanner ${d.c}"><img src="logo.png" onerror="this.style.display='none'"><span>${d.t}</span></div>`}else{drs.style.display='none'}
 if(S.result){wrap.style.display='none';resultBanner.style.display='flex';
-resultBanner.innerHTML=`<img src="logo.png" onerror="this.style.display='none'"><span>🏆 ${S.result}</span>`}else{wrap.style.display='block';resultBanner.style.display='none'}}
+resultBanner.innerHTML=`<img src="logo.png" onerror="this.style.display='none'"><span>🏆 ${S.result}</span>`}else{wrap.style.display='block';resultBanner.style.display='none'}
+freeHit.style.display=S.freeHit&&!S.result?'block':'none'}
 render();
 </script></body></html>
