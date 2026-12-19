@@ -103,9 +103,7 @@ Fahim</textarea>
 <div class="card"><h3 id="score"></h3><div id="info"></div>
 <label>Striker</label><select id="striker" onchange="changePlayer()"></select>
 <label>Non-Striker</label><select id="non" onchange="changePlayer()"></select>
-<label>Bowler</label><select id="bowler" onchange="changePlayer()"></select>
-<button class="util" id="soundBtn" onclick="toggleSound()">🔊 Sound: ON</button>
-<button class="util" onclick="testCheer()">🔊 Test Cheer</button></div>
+<label>Bowler</label><select id="bowler" onchange="changePlayer()"></select></div>
 <div class="card"><h3>Runs</h3>
 <button class="run" onclick="ball(0)">0</button><button class="run" onclick="ball(1)">1</button>
 <button class="run" onclick="ball(2)">2</button><button class="run" onclick="ball(3)">3</button>
@@ -130,15 +128,12 @@ Fahim</textarea>
 <div class="card"><div id="card"></div></div></div>
 <div id="overlay"><div id="full"></div><div id="anim"><div id="animText"></div></div><div id="drs"></div><div id="resultBanner"></div><div id="freeHit">FREE HIT</div>
 <div id="wrap"><div id="courtesy">Courtesy - MD RAIHAN KHAN</div><div class="bar" id="bar"></div></div></div>
-<audio id="hornAudio" preload="auto" src="https://www.soundbible.com/mp3/Air%20Horn-SoundBible.com-964603082.mp3"></audio>
-<audio id="cheerAudio" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3"></audio>
 <script>
 const TOPIC='raihan/live/neon209a59';
 let isOverlay=location.href.includes('overlay'),pendingLogo={1:'',2:''};
 if(isOverlay){document.body.style.background='transparent';document.body.style.padding='0';
 control.style.display='none';overlay.style.display='block'}
 let S=isOverlay?null:JSON.parse(localStorage.getItem('neonMatch')||'null'),hist=[];
-let lastAnimTs=0,audioCtx=null;
 let client=mqtt.connect('wss://broker.hivemq.com:8884/mqtt');
 client.on('connect',()=>{if(!isOverlay)sync.innerHTML='✅ Connected<br>Prism Overlay Link:<br>'+location.origin+location.pathname+'?overlay';
 client.subscribe(TOPIC,{qos:1});if(!isOverlay&&S)publish()});
@@ -167,26 +162,13 @@ let rrr=need/(ballsLeft/6),crr=S.balls?(S.runs/(S.balls/6)):0;
 let p=50+(crr-rrr)*14-(S.wkts*4)+((ballsLeft/6)*1.2);
 return Math.max(2,Math.min(98,Math.round(p)));
 }
-function playCheer(){
-if(S&&S.soundOn===false)return;
-try{
-let h=document.getElementById('hornAudio');
-if(h){h.currentTime=0;h.volume=1;h.play().catch(()=>{})}
-setTimeout(()=>{
-let a=document.getElementById('cheerAudio');
-if(a){a.currentTime=0;a.volume=0.9;a.play().catch(()=>{})}
-},600);
-}catch(e){}
-}
-function toggleSound(){if(!S)return;S.soundOn=!S.soundOn;if(!isOverlay)soundBtn.textContent=S.soundOn?'🔊 Sound: ON':'🔇 Sound: OFF';save()}
-function testCheer(){playCheer()}
 function setup(){let bat=batTeam.value.split('\n').filter(Boolean),bowl=bowlTeam.value.split('\n').filter(Boolean);
 let first=tossDecision.value=='Bat'?tossWinner.value:(tossWinner.value==t1.value?t2.value:t1.value);
 let logo1=pendingLogo[1],logo2=pendingLogo[2];
 if(first!=t1.value){[bat,bowl]=[bowl,bat];[logo1,logo2]=[logo2,logo1]}
 S={t1:first,t2:first==t1.value?t2.value:t1.value,logo1,logo2,totalOvers:+overs.value,
 runs:0,wkts:0,balls:0,target:0,inn:1,last:[],thisOver:[],fow:[],partnership:{r:0,b:0},
-lastWicket:'',graphic:'none',result:'',anim:{text:'',ts:0},freeHit:false,soundOn:true,
+lastWicket:'',graphic:'none',result:'',anim:{text:'',ts:0},freeHit:false,
 toss:tossWinner.value+' won toss & chose to '+tossDecision.value,
 bats:bat.map(n=>({n,r:0,b:0,f:0,s:0,out:''})),bowls:bowl.map(n=>({n,balls:0,r:0,w:0})),
 striker:0,non:1,bowler:0};save()}
@@ -240,7 +222,6 @@ info.innerHTML=`${S.toss} | ${S.inn==1?'1st':'2nd'} Innings<br>Partnership ${S.p
 striker.innerHTML=S.bats.map((p,i)=>`<option value="${i}" ${i==S.striker?'selected':''}>${p.n}</option>`).join('');
 non.innerHTML=S.bats.map((p,i)=>`<option value="${i}" ${i==S.non?'selected':''}>${p.n}</option>`).join('');
 bowler.innerHTML=S.bowls.map((p,i)=>`<option value="${i}" ${i==S.bowler?'selected':''}>${p.n}</option>`).join('');
-if(document.getElementById('soundBtn'))soundBtn.textContent=S.soundOn===false?'🔇 Sound: OFF':'🔊 Sound: ON';
 card.innerHTML=summaryHTML()}
 bar.innerHTML=`
 <div class="cell"><img class="logoImg" src="logo.png" onerror="this.outerHTML='<b style=color:#00ff9d>NTB</b>'"><div class="live">● LIVE</div></div>
@@ -262,8 +243,7 @@ ${S.last.map(x=>`<span class="ball ${x=='W'?'W':x==4?'f':x==6?'s':''}">${x}</spa
 <b style="font-size:${fs(S.t2,2.6,7.5)}vw">${S.t2}</b></div>`;
 let showAnim=S.anim&&Date.now()-S.anim.ts<4000;
 anim.style.display=showAnim?'flex':'none';
-if(showAnim){animText.innerHTML=S.anim.text+'<small>🏟️ CROWD GOES WILD!</small>';
-if(isOverlay&&S.anim.ts!=lastAnimTs){lastAnimTs=S.anim.ts;playCheer()}}
+if(showAnim)animText.innerHTML=S.anim.text+'<small>🏟️ CROWD GOES WILD!</small>';
 full.innerHTML=S.graphic=='summary'?summaryHTML():'';full.style.display=S.graphic=='summary'?'block':'none';
 let drsMap={replay:{t:'REPLAY',c:'',center:false},pending:{t:'DECISION PENDING',c:'pending',center:false},out:{t:'OUT',c:'out',center:true},notout:{t:'NOT OUT',c:'notout',center:true}};
 let d=drsMap[S.graphic];
@@ -272,6 +252,5 @@ drs.innerHTML=`<div class="drsBanner ${d.c}"><img src="logo.png" onerror="this.s
 if(S.result){wrap.style.display='none';resultBanner.style.display='flex';
 resultBanner.innerHTML=`<img src="logo.png" onerror="this.style.display='none'"><span>🏆 ${S.result}</span>`}else{wrap.style.display='block';resultBanner.style.display='none'}
 freeHit.style.display=S.freeHit&&!S.result?'block':'none'}
-document.addEventListener('click',()=>{if(audioCtx&&audioCtx.state=='suspended')audioCtx.resume()});
 render();
 </script></body></html>
