@@ -203,7 +203,7 @@ function render(){if(!S){bar.innerHTML='<div class="cell">Waiting for Control...
 let crr=S.balls?(S.runs/(S.balls/6)).toFixed(2):'0.00',left=S.totalOvers*6-S.balls;
 let need=S.target?Math.max(0,S.target-S.runs):0,rrr=S.target&&left?(need/(left/6)).toFixed(2):'-';
 if(!isOverlay){score.textContent=`${S.t1} ${S.runs}/${S.wkts} (${ov(S.balls)}) vs ${S.t2}`;
-info.innerHTML=`${S.toss} | ${S.inn==1?'1st':'2nd'} Innings<br>Partnership ${S.partnership.r} (${S.partnership.b}) | Last Wicket ${S.lastWicket||'-'}<br>This Over: ${S.thisOver.join(' ')}`;
+info.innerHTML=`${S.toss} | ${S.inn==1?'1st':'2nd'} Innings<br>Partnership ${S.partnership.r} (${S.partnership.b}) | Last Wicket ${S.lastWicket||'-'}<br>This Over: ${S.thisOver.join(' ')}${S.freeHit?' | 🔥 FREE HIT':''}`;
 striker.innerHTML=S.bats.map((p,i)=>`<option value="${i}" ${i==S.striker?'selected':''}>${p.n}</option>`).join('');
 non.innerHTML=S.bats.map((p,i)=>`<option value="${i}" ${i==S.non?'selected':''}>${p.n}</option>`).join('');
 bowler.innerHTML=S.bowls.map((p,i)=>`<option value="${i}" ${i==S.bowler?'selected':''}>${p.n}</option>`).join('');
