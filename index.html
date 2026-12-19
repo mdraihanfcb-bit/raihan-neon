@@ -8,6 +8,7 @@ body{font-family:Arial;background:#020617;color:#fff;margin:0;padding:12px}
 button{padding:13px;margin:4px;border:0;border-radius:10px;font-size:17px;font-weight:bold;cursor:pointer}
 .run{background:#fff}.four{background:#00e5ff}.six{background:#b400ff;color:#fff}
 .wkt{background:#ff1744;color:#fff}.extra{background:#ffea00}.util{background:#0b1226;color:#00ff9d;border:1px solid #00e5ff}
+.drsBtn{background:#ffea00}.outBtn{background:#ff1744;color:#fff}.notBtn{background:#00c853;color:#fff}
 input,select,textarea{width:100%;padding:10px;margin:5px 0;border-radius:8px;border:1px solid #00e5ff66;background:#0b1226;color:#fff}
 .card{background:#0b1226;border:1px solid #00e5ff55;padding:12px;border-radius:14px;margin:10px 0;box-shadow:0 0 14px #00e5ff33}
 #overlay{display:none}#sync{word-break:break-all;line-height:1.6;color:#00ff9d}
@@ -48,6 +49,20 @@ table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px so
 #anim{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:9;pointer-events:none}
 #anim div{font-size:9vw;font-weight:900;text-shadow:0 0 30px #00ff9d,0 0 60px #00e5ff;animation:pop 1s ease infinite alternate}
 @keyframes pop{from{transform:scale(.85)}to{transform:scale(1.08)}}
+#drs{position:fixed;left:0;right:0;bottom:9.5vw;display:none;justify-content:center;z-index:8;pointer-events:none}
+#drs.center{top:0;bottom:0;align-items:center}
+.drsBanner{display:flex;align-items:center;gap:1vw;background:#020617e6;border:.2vw solid #00e5ff;border-radius:1.4vw;padding:.8vw 2vw;box-shadow:0 0 2vw #00e5ff;transform:skewX(-8deg)}
+.drsBanner img{width:4.2vw;height:4.2vw;border-radius:50%;object-fit:cover;border:.2vw solid #00ff9d;background:#fff}
+.drsBanner span{font-size:3.2vw;font-weight:900;letter-spacing:.15vw;color:#00e5ff;text-shadow:0 0 1vw #00e5ff}
+.drsBanner.pending{border-color:#ffea00;box-shadow:0 0 2vw #ffea00}
+.drsBanner.pending span{color:#ffea00;text-shadow:0 0 1vw #ffea00}
+.drsBanner.out{border-color:#ff1744;box-shadow:0 0 3vw #ff1744}
+.drsBanner.out span{font-size:7vw;color:#ff1744;text-shadow:0 0 2vw #ff1744}
+.drsBanner.notout{border-color:#00c853;box-shadow:0 0 3vw #00c853}
+.drsBanner.notout span{font-size:6vw;color:#00ff9d;text-shadow:0 0 2vw #00ff9d}
+#resultBanner{position:fixed;left:.6vw;right:.6vw;bottom:1.6vw;display:none;align-items:center;justify-content:center;gap:1.2vw;z-index:8;background:linear-gradient(90deg,#00ff9d,#00e5ff);color:#001018;border-radius:1.4vw;padding:1.4vw 2vw;box-shadow:0 0 2.5vw #00ff9d;text-align:center}
+#resultBanner img{width:5vw;height:5vw;flex:none;border-radius:50%;object-fit:cover;background:#fff;border:.2vw solid #fff}
+#resultBanner span{font-size:3.4vw;font-weight:900;white-space:nowrap}
 </style></head><body>
 <div id="control"><h2>🏏 Raihan Live Neon</h2><div id="sync">Connecting...</div>
 <div class="card"><h3>Match Setup</h3>
@@ -93,15 +108,21 @@ Fahim</textarea>
 <button class="extra" onclick="extra('WD')">Wide</button><button class="extra" onclick="extra('NB')">No Ball</button>
 <button class="extra" onclick="extra('B')">Bye</button><button class="extra" onclick="extra('LB')">Leg Bye</button>
 <h3>Wicket</h3>
-<select id="wtype"><option>Bowled</option><option>Caught</option><option>LBW</option><option>Run Out</option><option>Stumped</option><option>Hit Wicket</option></select>
+<select id="wtype"><option>Bowled</option><option>Caught</option><option>Run Out</option><option>Stumped</option><option>Hit Wicket</option></select>
 <button class="wkt" onclick="wicket()">WICKET</button>
 <button class="util" onclick="undo()">Undo</button><button class="util" onclick="swap()">Swap Strike</button>
 <button class="util" onclick="innings()">Innings Break</button><button class="util" onclick="result()">Result</button></div>
+<div class="card"><h3>DRS - Run Out Only</h3>
+<button class="drsBtn" onclick="showGraphic('replay')">REPLAY</button>
+<button class="drsBtn" onclick="showGraphic('pending')">DECISION PENDING</button><br>
+<button class="outBtn" onclick="showGraphic('out')">OUT</button>
+<button class="notBtn" onclick="showGraphic('notout')">NOT OUT</button><br>
+<button class="util" onclick="showGraphic('none')">Back to Scorebar</button></div>
 <div class="card"><h3>Overlay</h3>
 <button class="util" onclick="showGraphic('none')">Scorebar</button>
 <button class="util" onclick="showGraphic('summary')">Match Summary</button></div>
 <div class="card"><div id="card"></div></div></div>
-<div id="overlay"><div id="full"></div><div id="anim"><div id="animText"></div></div>
+<div id="overlay"><div id="full"></div><div id="anim"><div id="animText"></div></div><div id="drs"></div><div id="resultBanner"></div>
 <div id="wrap"><div id="courtesy">Courtesy - MD RAIHAN KHAN</div><div class="bar" id="bar"></div></div></div>
 <script>
 const TOPIC='raihan/live/neon209a59';
@@ -198,6 +219,12 @@ ${S.last.map(x=>`<span class="ball ${x=='W'?'W':x==4?'f':x==6?'s':''}">${x}</spa
 <b style="font-size:${fs(S.t2,2.6,7.5)}vw">${S.t2}</b></div>`;
 let showAnim=S.anim&&Date.now()-S.anim.ts<4000;
 anim.style.display=showAnim?'flex':'none';if(showAnim)animText.textContent=S.anim.text;
-full.innerHTML=S.graphic=='summary'?summaryHTML():'';full.style.display=S.graphic=='summary'?'block':'none'}
+full.innerHTML=S.graphic=='summary'?summaryHTML():'';full.style.display=S.graphic=='summary'?'block':'none';
+let drsMap={replay:{t:'REPLAY',c:'',center:false},pending:{t:'DECISION PENDING',c:'pending',center:false},out:{t:'OUT',c:'out',center:true},notout:{t:'NOT OUT',c:'notout',center:true}};
+let d=drsMap[S.graphic];
+if(d){drs.style.display='flex';drs.className=d.center?'center':'';
+drs.innerHTML=`<div class="drsBanner ${d.c}"><img src="logo.png" onerror="this.style.display='none'"><span>${d.t}</span></div>`}else{drs.style.display='none'}
+if(S.result){wrap.style.display='none';resultBanner.style.display='flex';
+resultBanner.innerHTML=`<img src="logo.png" onerror="this.style.display='none'"><span>🏆 ${S.result}</span>`}else{wrap.style.display='block';resultBanner.style.display='none'}}
 render();
 </script></body></html>
