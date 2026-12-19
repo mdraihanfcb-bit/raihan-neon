@@ -44,10 +44,13 @@ border:.16vw solid #00e5ff;align-items:center;justify-content:center;font-weight
 .W{background:#ff1744!important}.f{background:#00c853!important}.s{background:#b400ff!important}
 .vs{text-align:center}.vs small{color:#00ff9d;font-weight:900;font-size:1.4vw}
 .vs b{display:block;color:#00e5ff;text-shadow:0 0 .8vw #00e5ff;white-space:nowrap;line-height:1.15}
+.winBar{height:.9vw;background:#ff1744;border-radius:1vw;overflow:hidden;margin-top:.4vw;border:1px solid #fff3}
+.winFill{height:100%;background:linear-gradient(90deg,#00ff9d,#00e5ff);transition:width .6s}
 #full{position:fixed;inset:2vw;background:#020617f2;border:2px solid #00e5ff;border-radius:18px;padding:18px;display:none;overflow:auto;z-index:5;font-size:1.6vw}
 table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #00e5ff33;text-align:left}
 #anim{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:9;pointer-events:none}
-#anim div{font-size:9vw;font-weight:900;text-shadow:0 0 30px #00ff9d,0 0 60px #00e5ff;animation:pop 1s ease infinite alternate}
+#anim div{font-size:9vw;font-weight:900;text-shadow:0 0 30px #00ff9d,0 0 60px #00e5ff;animation:pop 1s ease infinite alternate;text-align:center;line-height:1.1}
+#anim small{display:block;font-size:3.2vw;color:#fff;text-shadow:0 0 20px #00e5ff}
 @keyframes pop{from{transform:scale(.85)}to{transform:scale(1.08)}}
 #drs{position:fixed;left:0;right:0;bottom:9.5vw;display:none;justify-content:center;z-index:8;pointer-events:none}
 #drs.center{top:0;bottom:0;align-items:center}
@@ -100,7 +103,9 @@ Fahim</textarea>
 <div class="card"><h3 id="score"></h3><div id="info"></div>
 <label>Striker</label><select id="striker" onchange="changePlayer()"></select>
 <label>Non-Striker</label><select id="non" onchange="changePlayer()"></select>
-<label>Bowler</label><select id="bowler" onchange="changePlayer()"></select></div>
+<label>Bowler</label><select id="bowler" onchange="changePlayer()"></select>
+<button class="util" id="soundBtn" onclick="toggleSound()">🔊 Sound: ON</button>
+<button class="util" onclick="testCheer()">🔊 Test Cheer</button></div>
 <div class="card"><h3>Runs</h3>
 <button class="run" onclick="ball(0)">0</button><button class="run" onclick="ball(1)">1</button>
 <button class="run" onclick="ball(2)">2</button><button class="run" onclick="ball(3)">3</button>
@@ -125,12 +130,14 @@ Fahim</textarea>
 <div class="card"><div id="card"></div></div></div>
 <div id="overlay"><div id="full"></div><div id="anim"><div id="animText"></div></div><div id="drs"></div><div id="resultBanner"></div><div id="freeHit">FREE HIT</div>
 <div id="wrap"><div id="courtesy">Courtesy - MD RAIHAN KHAN</div><div class="bar" id="bar"></div></div></div>
+<audio id="cheerAudio" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2013/2013-preview.mp3"></audio>
 <script>
 const TOPIC='raihan/live/neon209a59';
 let isOverlay=location.href.includes('overlay'),pendingLogo={1:'',2:''};
 if(isOverlay){document.body.style.background='transparent';document.body.style.padding='0';
 control.style.display='none';overlay.style.display='block'}
 let S=isOverlay?null:JSON.parse(localStorage.getItem('neonMatch')||'null'),hist=[];
+let lastAnimTs=0,audioCtx=null;
 let client=mqtt.connect('wss://broker.hivemq.com:8884/mqtt');
 client.on('connect',()=>{if(!isOverlay)sync.innerHTML='✅ Connected<br>Prism Overlay Link:<br>'+location.origin+location.pathname+'?overlay';
 client.subscribe(TOPIC,{qos:1});if(!isOverlay&&S)publish()});
@@ -149,13 +156,39 @@ let p=document.getElementById('prev'+which);p.src=data;p.style.display='block';
 if(S){if(which==1)S.logo1=data;else S.logo2=data;save()}};
 img.src=URL.createObjectURL(file)}
 function fs(name,max,width){return Math.min(max,width/Math.max((name||'').length,1)*1.55).toFixed(2)}
+function winProb(){
+if(!S)return 50;
+if(S.result)return S.result.includes(S.t1)?100:0;
+if(S.inn==1)return 50;
+let need=Math.max(0,S.target-S.runs),ballsLeft=S.totalOvers*6-S.balls;
+if(need<=0)return 100; if(ballsLeft<=0||S.wkts>=10)return 0;
+let rrr=need/(ballsLeft/6),crr=S.balls?(S.runs/(S.balls/6)):0;
+let p=50+(crr-rrr)*14-(S.wkts*4)+((ballsLeft/6)*1.2);
+return Math.max(2,Math.min(98,Math.round(p)));
+}
+function playCheer(){
+if(S&&S.soundOn===false)return;
+try{
+let a=document.getElementById('cheerAudio');if(a){a.currentTime=0;a.volume=0.9;a.play().catch(()=>{})}
+if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+if(audioCtx.state=='suspended')audioCtx.resume();
+let dur=2.6,buf=audioCtx.createBuffer(1,audioCtx.sampleRate*dur,audioCtx.sampleRate),d=buf.getChannelData(0);
+for(let i=0;i<d.length;i++){d[i]=(Math.random()*2-1)*(1-i/d.length)*0.5}
+let src=audioCtx.createBufferSource();src.buffer=buf;
+let f=audioCtx.createBiquadFilter();f.type='bandpass';f.frequency.value=900;f.Q.value=0.6;
+let g=audioCtx.createGain();g.gain.setValueAtTime(0.6,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.01,audioCtx.currentTime+dur);
+src.connect(f);f.connect(g);g.connect(audioCtx.destination);src.start();
+}catch(e){}
+}
+function toggleSound(){if(!S)return;S.soundOn=!S.soundOn;if(!isOverlay)soundBtn.textContent=S.soundOn?'🔊 Sound: ON':'🔇 Sound: OFF';save()}
+function testCheer(){playCheer()}
 function setup(){let bat=batTeam.value.split('\n').filter(Boolean),bowl=bowlTeam.value.split('\n').filter(Boolean);
 let first=tossDecision.value=='Bat'?tossWinner.value:(tossWinner.value==t1.value?t2.value:t1.value);
 let logo1=pendingLogo[1],logo2=pendingLogo[2];
 if(first!=t1.value){[bat,bowl]=[bowl,bat];[logo1,logo2]=[logo2,logo1]}
 S={t1:first,t2:first==t1.value?t2.value:t1.value,logo1,logo2,totalOvers:+overs.value,
 runs:0,wkts:0,balls:0,target:0,inn:1,last:[],thisOver:[],fow:[],partnership:{r:0,b:0},
-lastWicket:'',graphic:'none',result:'',anim:{text:'',ts:0},freeHit:false,
+lastWicket:'',graphic:'none',result:'',anim:{text:'',ts:0},freeHit:false,soundOn:true,
 toss:tossWinner.value+' won toss & chose to '+tossDecision.value,
 bats:bat.map(n=>({n,r:0,b:0,f:0,s:0,out:''})),bowls:bowl.map(n=>({n,balls:0,r:0,w:0})),
 striker:0,non:1,bowler:0};save()}
@@ -193,6 +226,7 @@ function result(){snap();S.result=prompt('Result lekho','');save()}
 function changePlayer(){S.striker=+striker.value;S.non=+non.value;S.bowler=+bowler.value;save()}
 function showGraphic(g){S.graphic=g;save()} function ov(b){return Math.floor(b/6)+'.'+b%6}
 function summaryHTML(){return '<h2>Match Summary</h2><h2>'+S.t1+' '+S.runs+'/'+S.wkts+' ('+ov(S.balls)+' ov) vs '+S.t2+(S.target?' | Target '+S.target:'')+'</h2>'+
+'<h3>Win Probability: '+S.t1+' '+winProb()+'% - '+S.t2+' '+(100-winProb())+'%</h3>'+
 (S.result?'<h3>'+S.result+'</h3>':'')+
 '<table><tr><th>Batter</th><th></th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr>'+
 S.bats.map(p=>`<tr><td>${p.n}</td><td>${p.out}</td><td>${p.r}</td><td>${p.b}</td><td>${p.f}</td><td>${p.s}</td><td>${p.b?(p.r/p.b*100).toFixed(1):'-'}</td></tr>`).join('')+
@@ -200,13 +234,15 @@ S.bats.map(p=>`<tr><td>${p.n}</td><td>${p.out}</td><td>${p.r}</td><td>${p.b}</td
 S.bowls.map(p=>`<tr><td>${p.n}</td><td>${ov(p.balls)}</td><td>${p.r}</td><td>${p.w}</td><td>${p.balls?(p.r/(p.balls/6)).toFixed(2):'-'}</td></tr>`).join('')+
 '</table><h3>Fall of Wickets</h3>'+(S.fow.join('<br>')||'No wicket yet')}
 function render(){if(!S){bar.innerHTML='<div class="cell">Waiting for Control...</div>';return}
+let wp=winProb();
 let crr=S.balls?(S.runs/(S.balls/6)).toFixed(2):'0.00',left=S.totalOvers*6-S.balls;
 let need=S.target?Math.max(0,S.target-S.runs):0,rrr=S.target&&left?(need/(left/6)).toFixed(2):'-';
-if(!isOverlay){score.textContent=`${S.t1} ${S.runs}/${S.wkts} (${ov(S.balls)}) vs ${S.t2}`;
+if(!isOverlay){score.textContent=`${S.t1} ${S.runs}/${S.wkts} (${ov(S.balls)}) vs ${S.t2} | Win ${S.t1} ${wp}%`;
 info.innerHTML=`${S.toss} | ${S.inn==1?'1st':'2nd'} Innings<br>Partnership ${S.partnership.r} (${S.partnership.b}) | Last Wicket ${S.lastWicket||'-'}<br>This Over: ${S.thisOver.join(' ')}${S.freeHit?' | 🔥 FREE HIT':''}`;
 striker.innerHTML=S.bats.map((p,i)=>`<option value="${i}" ${i==S.striker?'selected':''}>${p.n}</option>`).join('');
 non.innerHTML=S.bats.map((p,i)=>`<option value="${i}" ${i==S.non?'selected':''}>${p.n}</option>`).join('');
 bowler.innerHTML=S.bowls.map((p,i)=>`<option value="${i}" ${i==S.bowler?'selected':''}>${p.n}</option>`).join('');
+if(document.getElementById('soundBtn'))soundBtn.textContent=S.soundOn===false?'🔇 Sound: OFF':'🔊 Sound: ON';
 card.innerHTML=summaryHTML()}
 bar.innerHTML=`
 <div class="cell"><img class="logoImg" src="logo.png" onerror="this.outerHTML='<b style=color:#00ff9d>NTB</b>'"><div class="live">● LIVE</div></div>
@@ -220,14 +256,16 @@ bar.innerHTML=`
 <div class="sub">Partnership <b>${S.partnership.r}</b> (${S.partnership.b})</div></div>
 <div class="cell"><div class="bowlerName">🏏 ${cw().n}</div><div class="bowlerFig">${ov(cw().balls)}-${cw().r}-${cw().w}</div>
 <div class="sub">This Over: <b>${S.thisOver.join(' ')||'-'}</b></div></div>
-<div class="cell"><div class="target">${S.result?'<b>'+S.result+'</b>':S.target?`Target <b>${S.target}</b><br>Need <b>${need}</b> off <b>${left}</b> balls`:`${S.inn==1?'1st':'2nd'} Innings<br>${S.toss}`}<br>CRR <b>${crr}</b> | RRR <b>${rrr}</b></div></div>
+<div class="cell"><div class="target">${S.result?'<b>'+S.result+'</b>':S.target?`Target <b>${S.target}</b><br>Need <b>${need}</b> off <b>${left}</b> balls`:`${S.inn==1?'1st':'2nd'} Innings<br>${S.toss}`}<br>CRR <b>${crr}</b> | RRR <b>${rrr}</b><br>WIN <b>${S.t1} ${wp}%</b><div class="winBar"><div class="winFill" style="width:${wp}%"></div></div></div></div>
 <div class="cell"><div class="label">LAST 6 BALLS</div><div class="balls">
 ${S.last.map(x=>`<span class="ball ${x=='W'?'W':x==4?'f':x==6?'s':''}">${x}</span>`).join('')}</div>
 <div class="sub" style="text-align:center">Last Wkt: ${S.lastWicket||'-'}</div></div>
 <div class="cell vs"><small>VS</small>${S.logo2?`<img class="vsLogo" src="${S.logo2}">`:''}
 <b style="font-size:${fs(S.t2,2.6,7.5)}vw">${S.t2}</b></div>`;
 let showAnim=S.anim&&Date.now()-S.anim.ts<4000;
-anim.style.display=showAnim?'flex':'none';if(showAnim)animText.textContent=S.anim.text;
+anim.style.display=showAnim?'flex':'none';
+if(showAnim){animText.innerHTML=S.anim.text+'<small>🏟️ CROWD GOES WILD!</small>';
+if(isOverlay&&S.anim.ts!=lastAnimTs){lastAnimTs=S.anim.ts;playCheer()}}
 full.innerHTML=S.graphic=='summary'?summaryHTML():'';full.style.display=S.graphic=='summary'?'block':'none';
 let drsMap={replay:{t:'REPLAY',c:'',center:false},pending:{t:'DECISION PENDING',c:'pending',center:false},out:{t:'OUT',c:'out',center:true},notout:{t:'NOT OUT',c:'notout',center:true}};
 let d=drsMap[S.graphic];
@@ -236,5 +274,6 @@ drs.innerHTML=`<div class="drsBanner ${d.c}"><img src="logo.png" onerror="this.s
 if(S.result){wrap.style.display='none';resultBanner.style.display='flex';
 resultBanner.innerHTML=`<img src="logo.png" onerror="this.style.display='none'"><span>🏆 ${S.result}</span>`}else{wrap.style.display='block';resultBanner.style.display='none'}
 freeHit.style.display=S.freeHit&&!S.result?'block':'none'}
+document.addEventListener('click',()=>{if(audioCtx&&audioCtx.state=='suspended')audioCtx.resume()});
 render();
 </script></body></html>
